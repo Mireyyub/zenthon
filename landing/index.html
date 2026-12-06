@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Leon AI Platform (Zenthon) — Modul əsaslı, offline-first kognitiv AI</title>
+  <meta name="description" content="Leon AI Platform (Zenthon): modul əsaslı, offline-first kognitiv AI prototipi — yaddaş, curriculum, reasoning, agentlər və lokal LLM." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">L</div>
+      <div>
+        <strong>Leon AI Platform</strong>
+        <span class="tagline">Zenthon</span>
+      </div>
+    </div>
+    <nav class="nav">
+      <a href="#imkanlar">İmkanlar</a>
+      <a href="#arxitektura">Arxitektura</a>
+      <a href="#start">Sürətli start</a>
+      <a href="https://github.com/Mireyyub/zenthon" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <p class="badge">v0.8.0 Alpha · prototip · production AGI deyil</p>
+      <h1>Modul əsaslı, <span class="accent">offline-first</span> kognitiv AI</h1>
+      <p class="lead">
+        Yaddaş, curriculum, reasoning, agentlər, təhlükəsiz alətlər və lokal LLM —
+        hamısı tək dərketmə yolu üzərində qurulub. Aşağıda yalnız kodda mövcud
+        imkanlar göstərilir: iddia ≠ arzu.
+      </p>
+      <div class="cta">
+        <a class="btn primary" href="#start">Başla</a>
+        <a class="btn" href="https://github.com/Mireyyub/zenthon" target="_blank" rel="noopener">Mənbə kodu</a>
+      </div>
+    </section>
+
+    <section id="imkanlar" class="section">
+      <h2>İşlək imkanlar</h2>
+      <div class="grid" id="features-grid"></div>
+    </section>
+
+    <section id="arxitektura" class="section">
+      <h2>Tək dərketmə yolu</h2>
+      <p class="muted">
+        Bütün sorğular tək ictimai yol ilə gedir: paralel ad-hoc cavablayıcı yoxdur.
+        Sübut əvvəl gəlir; konflikt → <code>UNKNOWN</code>.
+      </p>
+      <pre class="flow">CLI / GUI / FastAPI / React ui
+        ↓
+BrainOrchestrator.run()
+        ↓
+ReasoningEngine.reason()   ← yeganə ictimai think yolu
+        ↓
+Curriculum → Facts → Graph → Memory → LLMProvider (ixtiyari)
+        ↓
+Agents (react, coding) | Planner | Security gate
+        ↓
+data/leon/{facts,graph,learning,memory,traces,plans,audit,sandbox,...}</pre>
+      <div class="rules">
+        <h3>Dizayn qaydaları</h3>
+        <ul>
+          <li>Tek reasoning yolu — istifadəçi sorğuları üçün paralel cavablayıcı yoxdur</li>
+          <li>Sərbəst LLM-dən əvvəl sübut; konflikt → <code>UNKNOWN</code></li>
+          <li>Yalnız valideənmiş öyrənmə qeydləri təbliğ olunur</li>
+          <li>Alətlər allowlist + path sandbox arxasında</li>
+          <li>Mənbə mutasiyası qapalı; security/bootstrap dəyişməzdir</li>
+          <li>Standart şəbəkə bağlanması: <code>127.0.0.1</code></li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="start" class="section">
+      <h2>Sürətli start (dev)</h2>
+      <pre class="code">git clone https://github.com/Mireyyub/zenthon.git
+cd zenthon
+python -m venv .venv
+source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+python run.py</pre>
+      <p class="muted">
+        Daha ətraflı istifadə təlimatı üçün bax:
+        <a href="https://github.com/Mireyyub/zenthon/blob/main/Istifade_Telimati.md" target="_blank" rel="noopener">Istifade_Telimati.md</a>
+      </p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div>
+      <strong>Leon AI Platform (Zenthon)</strong> · <span id="year"></span>
+    </div>
+    <div class="links">
+      <a href="https://github.com/Mireyyub/zenthon" target="_blank" rel="noopener">Repo</a>
+      <a href="https://github.com/Mireyyub/zenthon/blob/main/ARCHITECTURE.md" target="_blank" rel="noopener">Arxitektura</a>
+      <a href="https://github.com/Mireyyub/zenthon/blob/main/README.md" target="_blank" rel="noopener">README</a>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
