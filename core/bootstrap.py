@@ -147,16 +147,15 @@ def _register_soft_services() -> Dict[str, str]:
 
 def _check_llm() -> Dict[str, Any]:
     try:
-        from brain.llm.client import get_llm_client
+        from brain.llm.provider import get_llm_provider
 
-        client = get_llm_client(force_new=True)
-        return client.health_check()
+        return get_llm_provider(force_new=True).health().to_dict()
     except Exception as e:
         return {
-            "provider": config.llm.provider,
+            "provider": getattr(config.llm, "provider", "unknown"),
             "reachable": False,
             "error": str(e),
-            "model": config.llm.model,
+            "model": getattr(config.llm, "model", ""),
         }
 
 
@@ -237,17 +236,18 @@ def leon_status() -> Dict[str, Any]:
     return st
 
 
-def smoke_test() -> Dict[str, Any]:
+def smoke_test(*, check_llm: bool = True) -> Dict[str, Any]:
     results: List[Dict[str, Any]] = []
     overall = True
 
-    start = start_leon(bootstrap_curriculum=False, check_llm=True, load_persisted=True)
+    start = start_leon(bootstrap_curriculum=False, check_llm=check_llm, load_persisted=True)
     results.append({"name": "start", "ok": start.get("ok", False)})
     if not start.get("ok"):
         overall = False
 
-    llm = start.get("llm") or _check_llm()
-    results.append({"name": "llm-check", "ok": True, "reachable": bool(llm.get("reachable"))})
+    if check_llm:
+        llm = start.get("llm") or {}
+        results.append({"name": "llm-check", "ok": True, "reachable": bool(llm.get("reachable"))})
 
     try:
         from brain.orchestrator import BrainOrchestrator

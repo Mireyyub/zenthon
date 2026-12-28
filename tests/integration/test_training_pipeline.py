@@ -17,6 +17,8 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirna
 from data.preprocessing.clean import DataCleaner
 from data.preprocessing.normalize import DataNormalizer
 from models.ml.supervised.linear_regression import LinearRegression
+from models.ml.supervised.random_forest import RandomForest
+from sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor
 from models.dl.nn.simple_nn import SimpleNN
 from training.trainers.supervised_trainer import SupervisedTrainer
 from training.optimizers.custom_optimizers import AdamW, SGDW
@@ -60,6 +62,34 @@ class TestTrainingPipeline(unittest.TestCase):
         # Check that model learned something
         score = model.score(X_norm, y)
         self.assertGreater(score, 0.5)  # Should have reasonable R^2
+
+    def test_classifier_metrics_and_validation(self):
+        X = np.arange(12).reshape(-1, 1)
+        y = (X[:, 0] >= 6).astype(int)
+        for model in (RandomForest(n_estimators=5, random_state=7), DecisionTreeClassifier()):
+            for metrics in (None, ["accuracy"]):
+                with self.subTest(model=type(model), metrics=metrics):
+                    trainer = SupervisedTrainer(model, metrics=metrics)
+                    history = trainer.train(X, y, X, 1 - y)
+                    score = np.mean(model.predict(X) == y)
+                    self.assertEqual(history["accuracy"], [score])
+                    self.assertAlmostEqual(history["val_accuracy"][0], 1 - score)
+                    self.assertEqual(trainer.evaluate(X, y), {"accuracy": score})
+
+    def test_regressor_defaults_to_mse(self):
+        X = np.arange(6).reshape(-1, 1)
+        y = X[:, 0] / 2
+        trainer = SupervisedTrainer(DecisionTreeRegressor())
+        trainer.train(X, y)
+        self.assertEqual(trainer.evaluate(X, y), {"mse": 0.0})
+
+    def test_numpy_class_labels_for_pytorch(self):
+        X = np.eye(4)
+        y = np.array([0, 1, 0, 1])
+        model = SimpleNN(input_size=4, hidden_sizes=[4], output_size=2)
+        trainer = SupervisedTrainer(model)
+        history = trainer.train(X, y, X, y, epochs=1)
+        self.assertEqual(history["val_accuracy"], [trainer.evaluate(X, y)["accuracy"]])
 
     def test_dl_pipeline(self):
         """Test deep learning training pipeline."""

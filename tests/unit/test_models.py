@@ -13,9 +13,20 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))))
 
 from models.ml.supervised.linear_regression import LinearRegression
-from models.ml.supervised.random_forest import RandomForest
+from models.ml.supervised.random_forest import DecisionTree, RandomForest
 from models.ml.unsupervised.kmeans import KMeans
 from models.dl.nn.simple_nn import SimpleNN, MLP
+
+
+def test_tree_handles_string_labels_and_minimum_leaf_size():
+    X = np.arange(5).reshape(-1, 1)
+    y = np.array(["a", "a", "a", "a", "b"])
+    tree = DecisionTree(min_samples_leaf=2)
+    tree.fit(X, y)
+    assert tree.tree["right"]["samples"] == 2
+    tree = DecisionTree()
+    tree.fit(X, y)
+    np.testing.assert_array_equal(tree.predict(X), y)
 
 
 class TestLinearRegression(unittest.TestCase):

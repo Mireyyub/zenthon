@@ -1,174 +1,213 @@
-# Leon AI Platform
+# Leon AI Platform (Zenthon)
 
-**Modul əsaslı kognitiv AI — yaddaş, curriculum, reasoning, agent, özünü-təkmilləşdirmə, lokal LLM.**  
+**Modul əsaslı, offline-first kognitiv AI** — yaddaş, curriculum, reasoning, agent, təhlükəsiz alətlər, lokal LLM.  
 Repo: https://github.com/Mireyyub/zenthon
 
-> Reallıq: bu **v0.7 prototipdir**. Production AGI deyil. Aşağıdakılar **kodda olan** imkanlardır.
+> **Reallıq:** bu **v0.8.0 Alpha** prototipdir. Production AGI **deyil**.  
+> Aşağıda yalnız **kodda mövcud** imkanlar yazılıb. İddia ≠ arzu.
 
-**Arxitektura:** [`ARCHITECTURE.md`](ARCHITECTURE.md) · Legacy: [`LEGACY.md`](LEGACY.md)
+**Sənədlər:**  
+[`ARCHITECTURE.md`](ARCHITECTURE.md) · [`ARCHITECTURE_AUDIT.md`](ARCHITECTURE_AUDIT.md) · [`docs/GAP_ANALYSIS.md`](docs/GAP_ANALYSIS.md) · [`LEGACY.md`](LEGACY.md) · [`docs/PUBLIC_SURFACE.md`](docs/PUBLIC_SURFACE.md) · [`docs/DESKTOP.md`](docs/DESKTOP.md) · [`docs/PACKAGING.md`](docs/PACKAGING.md) · [`docs/E2E.md`](docs/E2E.md)
 
 ---
 
-## İşlək imkanlar
+## İşlək imkanlar (dürüst)
 
 | Sahə | Status |
 |------|--------|
 | Config + `data/leon/` persist | ✅ |
 | FactStore / Graph / Learning / Vector (registry) | ✅ |
-| Curriculum Volume 01–02 + eval | ✅ |
-| **Tək yol:** ReasoningEngine (evidence, conflict, trace) | ✅ |
-| Memory retrieve + promotion | ✅ |
+| Curriculum volumes + eval | ✅ |
+| **Tək yol:** ReasoningEngine (evidence, conflict→UNKNOWN, trace) | ✅ |
+| Memory retrieve + validated promotion | ✅ |
 | Production agents: `react`, `coding` | ✅ |
 | Planner | ✅ |
-| CLI + FastAPI + GUI | ✅ |
-| Omniverse bridge (stub/live) | ✅ |
-| Security allowlist + sandbox | ✅ |
-| SelfView (öz kodunu görür) | ✅ |
-| SelfImprove + green-gate codegen | ✅ |
-| Controlled self-mutate (`LEON_ALLOW_MUTATE`) | ✅ |
-| SystemLoop (system status/improve) | ✅ |
-| Experimental agents | ⚠️ |
+| LLMProvider (Ollama / Mock) | ✅ |
+| FastAPI `/api/v1` (127.0.0.1) | ✅ |
+| WebSocket `/ws` (typed events) | ✅ |
+| Security allowlist + PathSandbox + audit | ✅ |
+| SelfView / SelfImprove / gated SelfMutate | ✅ |
+| SQLite durable **tasks** (facts/graph hələ JSON-primary) | ⚠️ qismən |
+| React UI client (`ui/` — chat + status) | ⚠️ minimal |
+| Process supervisor (Python) | ✅ |
+| Tauri shell | ⚠️ yalnız seed |
+| Windows PyInstaller/NSIS skriptləri | ⚠️ skript səviyyəsi |
+| Full document RAG (PDF→rerank) | ❌ hələ yox |
 | Full multimodal / AGI | ❌ |
 
 ---
 
 ## Sürətli start
 
-### VS Code — tək əmr
-
-Reponu VS Code ilə açın və terminalda yalnız aşağıdakı əmri icra edin. İlk çalışmada `.venv` avtomatik yaradılır, core asılılıqlar quraşdırılır və API `http://127.0.0.1:8000/docs` ünvanında açılır.
-
-```bash
-python run.py
-```
-
-VS Code içində alternativ olaraq **Terminal → Run Build Task** seçin və ya `F5` düyməsi ilə **Leon AI: Run local API** konfiqurasiyasını başladın. Core yoxlaması üçün `python run.py --check` istifadə edin.
-
-### Masaüstü tətbiqi və local bridge
-
-`python run.py --desktop` ilk açılışda lokal `.venv` və layihə asılılıqlarını hazırlayır, sonra Zenthon qrafik tətbiqi ilə onun local-only FastAPI bridge xidmətini birlikdə açır. Bridge yalnız `127.0.0.1` / `::1` / `localhost` üzərində dinləyir; GUI bağlandıqda bridge də nizamlı olaraq dayandırılır.
-
-```bash
-python run.py --desktop
-python scripts/install_desktop_linux.py --autostart
-```
-
-`--gui` köhnə uyğunluq aliasıdır və eyni birləşik desktop runtime-ı işə salır. Linux autostart əmri tətbiqi sistem menyusuna **Zenthon AI Platform** kimi əlavə edir və kompüterə daxil olarkən avtomatik başlatmanı aktivləşdirir. Qısayol və autostart qeydlərini silmək üçün `python scripts/install_desktop_linux.py --remove` işlədin.
-
-İlk desktop açılışında Zenthon yerli profil sihirbazını göstərir. Sihirbaz CPU, RAM və CUDA vəziyyətini faktiki olaraq aşkarlayır, resursa uyğun profil/model adı təklif edir, yerli data qovluğunu seçməyə imkan verir və səs funksiyaları ilə məhdud hadisə tarixçəsi üçün ayrıca istifadəçi seçimi saxlayır. Bu ekran model yükləmir, Ollama servisini başlatmır və mikrofonu açmır. Model vəziyyəti yalnız `localhost`/loopback Ollama üçün qısa yoxlanılır; servis yoxdursa deterministik fallback açıq qalır.
-
-Command Center-dakı **Operations** bölməsi məhdud, redaktə edilmiş yerli event feed, faktiki scheduler tapşırığı, aktiv agent və vektor yaddaşı xülasəsini göstərir. **Local Setup** bölməsi isə qeyd edilmiş profil, hardware və model sağlamlıq vəziyyətini yeniləməyə və sihirbazı yenidən açmağa imkan verir. Xam sorğu, cavab və reasoning məzmunu event feed-də göstərilmir.
-
-### Windows 11 masaüstü paketi
-
-Windows 11-də tətbiqi qrafik masaüstü proqramı kimi açmaq üçün:
-
-```powershell
-python run.py --desktop
-```
-
-Yayım üçün `.exe` və quraşdırıcı yaratmaq yalnız Windows-da edilir. Əvvəlcə [NSIS](https://nsis.sourceforge.io/) quraşdırın, sonra PowerShell-dən aşağıdakı əmri icra edin:
-
-```powershell
-powershell -ExecutionPolicy Bypass -File scripts\build_windows.ps1 -Installer
-```
-
-Nəticə `dist\Zenthon-Setup.exe` olur. Quraşdırıcı Start Menu və Desktop qısayolları yaradır, həmçinin istifadəçi Windows-a daxil olduqda tətbiqi avtomatik başladır. Silmək üçün Windows **Installed apps** bölməsindən `Zenthon AI Platform`-ı seçin.
+Python 3.10–3.12 ilə `python run.py` ilk açılışda `.venv` mühitini hazırlayır və əsas asılılıqları quraşdırır. Mühiti əl ilə hazırlamaq üçün aşağıdakı ardıcıllıqdan istifadə edin.
 
 ```bash
 git clone https://github.com/Mireyyub/zenthon.git
 cd zenthon
-python -m venv venv && source venv/bin/activate
+python -m venv .venv
+# Windows: .venv\Scripts\activate
+source .venv/bin/activate
 pip install -r requirements.txt
 
-# optional
-ollama serve && ollama pull llama3.2
+# optional local LLM
+# ollama serve
+# Ayrı terminalda: ollama pull llama3.2
 
-python zenthon_app.py
-python -m interfaces.cli.main_cli start
-python -m interfaces.cli.main_cli teach-volume 01
-python -m interfaces.cli.main_cli reason "Daş mövcuddurmu?"
-python -m interfaces.cli.main_cli system status
+python run.py
+# → http://127.0.0.1:8000/docs
+```
+
+Core yoxlama:
+
+```bash
+python run.py --check
 python -m interfaces.cli.main_cli health
+python scripts/e2e_desktop_smoke.py
 ```
 
-### Ayrı FastAPI (inkişaf / inteqrasiya)
+### FastAPI (default: yalnız localhost)
 
 ```bash
+# tövsiyə olunan — default host 127.0.0.1
 uvicorn interfaces.api.main:app --host 127.0.0.1 --port 8000
+
+# LAN yalnız şüurlu seçimlə (təhlükəsizlik riski)
+# LEON_API_HOST=0.0.0.0 uvicorn interfaces.api.main:app --host 0.0.0.0 --port 8000
 ```
 
-`/native-core/events` yalnız loopback client-ları qəbul edir və məhdud, redaktə edilmiş əməliyyat hadisələrini qaytarır; xam sorğu, cavab və reasoning məzmunu bu feed-ə yazılmır.
+Env: `LEON_API_HOST` (default `127.0.0.1`), `LEON_API_PORT` (default `8000`).
 
-### GUI
+### CLI nümunələri
 
 ```bash
-python -m interfaces.desktop.runtime
+python -m interfaces.cli.main_cli start
+python -m interfaces.cli.main_cli reason "Daş mövcuddurmu?"
+python -m interfaces.cli.main_cli teach-volume 01
+python -m interfaces.cli.main_cli agent react "vaxt neçədir?"
+python -m interfaces.cli.main_cli health
+python -m interfaces.cli.main_cli self body
 ```
 
-Birbaşa `python -m interfaces.gui.main_gui` yalnız legacy GUI rejimidir və companion API-ni başlatmır.
+Mutasiya **default bağlıdır** (`LEON_ALLOW_MUTATE` yox / `false`). Açmaq risklidir.
+
+### Masaüstü tətbiqi (Tkinter)
+
+```bash
+python run.py --desktop
+python zenthon_desktop.py --smoke
+```
+
+`--desktop` və `--gui` qrafik interfeysi və yerli FastAPI xidmətini birlikdə başladır. Xidmət yalnız bu kompüterdən əlçatandır və pəncərə bağlandıqda dayanır. Ayrı prosesdə API işlətmək üçün `python leon_desktop.py` istifadə edin.
+
+İlk açılışda yerli model, məlumat qovluğu, səs və hadisə tarixçəsi üçün seçimlər göstərilir. **Local Setup** bölməsindən həmin seçimləri dəyişmək olar. Quraşdırma zamanı model endirilmir və mikrofon işə düşmür. Ollama olmadıqda yerli qaydalara əsaslanan cavablar işləyir.
+
+**Operations** bölməsi və `/native-core/events` son əməliyyatları göstərir. Sorğu və cavab mətnləri bu tarixçəyə daxil edilmir. Səhifələmə üçün son hadisənin identifikatorunu `after_event_id` ilə göndərin.
+
+ML və görüntü emalı paketləri [ayrı quraşdırılır](docs/DEPENDENCY_PROFILES.md). Bunlar üçün `--with-ml`, `--with-vision` və ya `--with-all` seçin.
+
+### React UI (dev)
+
+```bash
+cd ui && npm ci && npm run dev
+# Vite → http://127.0.0.1:5173  (proxy → /api/v1)
+```
+
+Brauzerdə AI məntiqi **yoxdur** — yalnız API klient.
 
 ---
 
-## Canonical path
+## Windows paketləmə (dürüst)
+
+Yalnız **Windows** maşında, skript səviyyəsində:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\build_windows.ps1
+# quraşdırıcı üçün NSIS lazımdır:
+powershell -ExecutionPolicy Bypass -File scripts\build_windows.ps1 -Installer
+```
+
+- Nəticə: `dist/Zenthon/` və opsional `Zenthon-Setup.exe`  
+- Bu **store-grade / imzalı Tauri məhsulu deyil**  
+- **Autostart opsionaldır** (NSIS-də seçim); məcburi deyil  
+- Ətraflı: [`docs/PACKAGING.md`](docs/PACKAGING.md), [`docs/E2E.md`](docs/E2E.md)
+
+Linux desktop qısayol / autostart (opsional):
+
+```bash
+python scripts/install_desktop_linux.py --autostart   # seçimlidir
+python scripts/install_desktop_linux.py --remove
+```
+
+---
+
+## Canonical cognitive path
 
 ```
-CLI / GUI / FastAPI
+CLI / GUI / FastAPI /ui
   → BrainOrchestrator → ReasoningEngine
   → Curriculum / Facts / Graph / Memory
-  → Agents + Planner + Security
+  → LLMProvider (optional)
+  → Agents + Planner + Security gate
   → SelfView / SelfImprove / SelfMutate (gated)
   → data/leon/
 ```
 
-`ThinkingBrain` yalnız LLM backend kimi daxili istifadə olunur.
+`ThinkingBrain` yalnız daxili LLM backend-dir — birbaşa UI/agent yolu deyil.
+
+Hybrid desktop xəritəsi (hədəf vs reallıq): [`ARCHITECTURE_AUDIT.md`](ARCHITECTURE_AUDIT.md).
 
 ---
 
-## CLI
+## API (qısa)
 
-```bash
-python -m interfaces.cli.main_cli start [--bootstrap]
-python -m interfaces.cli.main_cli reason "..."
-python -m interfaces.cli.main_cli teach-volume 01
-python -m interfaces.cli.main_cli eval 01
-python -m interfaces.cli.main_cli agent react "vaxt neçədir?"
-python -m interfaces.cli.main_cli plan create --goal "öyrən" --curriculum 01
-python -m interfaces.cli.main_cli omniverse demo
-python -m interfaces.cli.main_cli health
+| Method | Path |
+|--------|------|
+| GET | `/api/v1/health` |
+| GET | `/api/v1/system/desktop` |
+| GET | `/api/v1/system/supervisor` |
+| POST | `/api/v1/chat` |
+| POST | `/api/v1/reason` |
+| GET/POST | `/api/v1/tasks` |
+| GET | `/native-core/events` |
+| WS | `/ws` |
 
-# özünü görmə
-python -m interfaces.cli.main_cli self body
-python -m interfaces.cli.main_cli self read --path brain/reasoning/engine.py --start 1
-
-# özünü təkmilləşdirmə
-python -m interfaces.cli.main_cli improve auto --volumes 01,02 --rounds 3
-python -m interfaces.cli.main_cli system improve --rounds 2
-python -m interfaces.cli.main_cli system smoke
-
-# mutasiya (diqqət: LEON_ALLOW_MUTATE=1)
-export LEON_ALLOW_MUTATE=1
-python -m interfaces.cli.main_cli mutate status
-python -m interfaces.cli.main_cli mutate write --goal "helper" --create --apply
-```
-
-Env: `LEON_DATA_DIR`, `LEON_LLM_MODEL`, `LEON_OLLAMA_HOST`, `LEON_EMBED_MODEL`, `LEON_ALLOW_MUTATE`
-
-Əlavə local runtime parametrləri: `LEON_EVENT_PERSIST=0|1` və `LEON_EVENT_HISTORY_MAX=10..5000`. Etibarsız LLM timeout/temperature/token və event həddi dəyərləri təhlükəsiz sərhədlərə normallaşdırılır.
-
-İsteğe bağlı ML və vision paketləri ayrıca profil olaraq qurulur; profil seçimi və səbəbləri üçün [`docs/DEPENDENCY_PROFILES.md`](docs/DEPENDENCY_PROFILES.md) sənədinə baxın.
+Tam siyahı: [`docs/PUBLIC_SURFACE.md`](docs/PUBLIC_SURFACE.md)
 
 ---
 
 ## Test
 
 ```bash
-pytest tests/unit/test_facts_graph_learning.py tests/unit/test_security.py tests/unit/test_self_view.py -q
+python -m pip install -r requirements-dev.txt
+python -m pytest tests -q
 python run.py --check
 python scripts/verify_phases_1_8.py
+python scripts/verify_phases_9_12.py
+python scripts/e2e_desktop_smoke.py
 bash scripts/ci_eval.sh
 ```
 
-GitHub: [Mireyyub](https://github.com/Mireyyub)
+---
 
-*Leon – düşünən, öyrənən, özünü görən prototip.*
+## Env (əsas)
+
+| Dəyişən | Default / qeyd |
+|---------|----------------|
+| `LEON_API_HOST` | `127.0.0.1` |
+| `LEON_API_PORT` | `8000` |
+| `LEON_DATA_DIR` | `data/leon` |
+| `LEON_LLM_MODEL` | Ollama model adı |
+| `LEON_OLLAMA_HOST` | local Ollama |
+| `LEON_ALLOW_MUTATE` | `false` — default bağlı |
+
+---
+
+## Nə iddia etmirik
+
+- AGI / superintelligence  
+- Tam production Windows store məhsulu  
+- Real Tauri runtime (hələ seed)  
+- Tam PDF/DOCX RAG pipeline  
+- Məcburi cloud / internet  
+
+*Leon — düşünən, öyrənən, özünü görən **prototip**.*

@@ -1,44 +1,53 @@
 """
-WebSocket server — zenthon_v10 adapted.
-Soft-fails if fastapi WS not available.
-"""
-from __future__ import annotations
+WebSocket server — Phase 4 typed events.
 
-from typing import Any, Dict
+Preferred path: mount on main FastAPI app via register_websocket(app).
+Standalone create_ws_app() kept for optional separate process.
+"""
+import asyncio
+from typing import Any
 
 from core.logger import logger
 
 
-def create_ws_app():
-    """Return FastAPI app with /ws endpoint if possible, else None."""
+def register_websocket(app: Any) -> None:
+    """Attach /ws to an existing FastAPI application."""
     try:
-        from fastapi import FastAPI, WebSocket, WebSocketDisconnect
+        from fastapi import WebSocket, WebSocketDisconnect
+    except ImportError:
+        logger.warning("[websocket] fastapi not available — skip /ws")
+        return
+
+    from interfaces.websocket.hub import ws_hub
+
+    @app.websocket("/ws")
+    async def ws_endpoint(websocket: WebSocket) -> None:
+        # The desktop server may run with ASGI lifespan disabled.
+        ws_hub.set_loop(asyncio.get_running_loop())
+        ws_hub.attach_event_bus()
+        try:
+            await ws_hub.connect(websocket)
+            while True:
+                data = await websocket.receive_text()
+                await ws_hub.handle_client_message(websocket, data)
+        except WebSocketDisconnect:
+            pass
+        except Exception as e:
+            logger.error(f"[websocket] error: {e}")
+        finally:
+            ws_hub.disconnect(websocket)
+
+    logger.info("[websocket] /ws registered on main app")
+
+
+def create_ws_app():
+    """Standalone FastAPI app with only /ws (legacy helper)."""
+    try:
+        from fastapi import FastAPI
     except ImportError:
         logger.warning("[websocket] fastapi not available")
         return None
 
-    app = FastAPI(title="Leon WebSocket")
-
-    @app.websocket("/ws")
-    async def ws_endpoint(websocket: WebSocket):
-        await websocket.accept()
-        logger.info("[websocket] client connected")
-        try:
-            while True:
-                data = await websocket.receive_text()
-                reply: Dict[str, Any] = {"type": "echo", "text": data}
-                try:
-                    from brain.orchestrator import Orchestrator
-                    orch = Orchestrator()
-                    if hasattr(orch, "think"):
-                        result = orch.think(data)
-                        reply = {"type": "think", "result": str(result)[:2000]}
-                except Exception as e:
-                    reply["note"] = f"think unavailable: {e}"
-                await websocket.send_json(reply)
-        except WebSocketDisconnect:
-            logger.info("[websocket] client disconnected")
-        except Exception as e:
-            logger.error(f"[websocket] error: {e}")
-
+    app = FastAPI(title="Leon WebSocket", version="0.7.0")
+    register_websocket(app)
     return app

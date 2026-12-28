@@ -33,3 +33,17 @@ def test_tool_gate_redacts_argument_in_audit_log():
         assert "do-not-log-this" not in str(entry["details"])
     finally:
         audit_log._entries = previous_entries
+
+
+def test_structured_calls_use_the_same_approval_and_path_gate(tmp_path, monkeypatch):
+    from core.exceptions import SecurityError, ToolApprovalRequiredError
+    from security.gate import safe_tool_call, sandbox
+    from security.sandbox import PathSandbox
+
+    with pytest.raises(ToolApprovalRequiredError):
+        safe_tool_call("crew_run", {"prompt": "test"})
+    monkeypatch.setattr(sandbox, "paths", PathSandbox([tmp_path / "sandbox", tmp_path]))
+    with pytest.raises(SecurityError):
+        safe_tool_call("write_file", {"path": "../outside.txt", "content": "test"})
+    with pytest.raises(SecurityError):
+        safe_tool_call("read_file", {"path": "../../outside.txt"})

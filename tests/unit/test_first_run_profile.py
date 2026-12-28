@@ -5,6 +5,15 @@ from pathlib import Path
 import pytest
 
 
+@pytest.fixture(autouse=True)
+def _isolated_profile(monkeypatch, tmp_path):
+    for prefix in ("LEON_", "ZENTHON_"):
+        for key in ("LLM_MODEL", "DATA_DIR", "EVENT_PERSIST"):
+            monkeypatch.delenv(prefix + key, raising=False)
+    monkeypatch.setenv("LEON_LLM_PROVIDER", "ollama")
+    monkeypatch.setenv("LEON_SETTINGS_FILE", str(tmp_path / "active-settings.json"))
+
+
 def test_first_run_service_persists_profile_and_marks_completion(tmp_path: Path):
     from interfaces.desktop.first_run import FirstRunProfile, FirstRunService
 
@@ -70,17 +79,68 @@ def test_first_run_profile_has_safe_hardware_recommendation():
     assert profile.recommended_model
 
 
-def test_model_health_never_probes_nonlocal_provider(monkeypatch):
-    from brain.llm.client import LLMConfig
+@pytest.mark.parametrize("provider, host", [("openai", "localhost"), ("ollama", "example.test")])
+def test_model_health_never_probes_nonlocal_provider(monkeypatch, provider, host):
+    from core.config import LLMSettings, config
     from interfaces.desktop.first_run import model_health
 
-    class Client:
-        config = LLMConfig(provider="openai", base_url="https://api.example.test/v1", model="remote")
-
-        def health_check(self):
-            raise AssertionError("nonlocal model health must not be probed during first-run setup")
-
-    monkeypatch.setattr("brain.llm.client.get_llm_client", lambda force_new=True: Client())
+    monkeypatch.setattr(config, "llm", LLMSettings(provider=provider, base_url=f"https://{host}/v1"))
+    monkeypatch.setattr("httpx.get", lambda *a, **k: pytest.fail("Unexpected HTTP request"))
     report = model_health()
     assert report["status"] == "not-probed"
     assert report["reachable"] is False
+
+
+def test_profile_reconfigures_cached_client_and_live_provider(monkeypatch, tmp_path):
+    import httpx
+    from brain.llm import client, provider
+    from core.config import LLMSettings, config
+    from core.event_bus import event_bus
+    from interfaces.desktop.first_run import FirstRunProfile, FirstRunService, model_health
+
+    monkeypatch.setattr(config, "path", config.path)
+    monkeypatch.setattr(config, "llm", LLMSettings(model="old", timeout=90))
+    monkeypatch.setattr(event_bus, "reconfigure_read_model", lambda: None)
+    monkeypatch.setattr(client, "_client", None)
+    monkeypatch.setattr(provider, "_provider", None)
+    monkeypatch.setattr(client.LLMClient, "complete", lambda self, *a, **k: self.config.model)
+    previous = client.get_llm_client()
+    adapter = provider.get_llm_provider()
+    assert adapter.complete("test").text == "old"
+
+    def probe(url, **kwargs):
+        assert str(url) == "http://localhost:11434/api/tags"
+        assert kwargs == {"timeout": 2, "trust_env": False, "follow_redirects": False}
+        return httpx.Response(200, request=httpx.Request("GET", url), json={"models": [{"name": "new"}]})
+
+    monkeypatch.setattr(httpx, "get", probe)
+    assert model_health(2)["models"] == ["new"]
+    assert client.get_llm_client() is previous
+    assert previous.config.timeout == 90
+    FirstRunService().apply(FirstRunProfile(str(tmp_path / "data"), "new", "balanced", False, config.events.persist))
+    assert client.get_llm_client().config.model == "new"
+    assert adapter.complete("test").text == "new"
+    assert provider.get_llm_provider().complete("test").text == "new"
+
+
+def test_invalid_directory_cannot_complete_profile(tmp_path):
+    from interfaces.desktop.first_run import FirstRunProfile, FirstRunService
+
+    settings = tmp_path / "settings.json"
+    service = FirstRunService(settings)
+    with pytest.raises(ValueError, match="data directory"):
+        service.apply(FirstRunProfile(" ", "local", "balanced", False, True))
+    (tmp_path / "leon").write_text("file where a directory is required")
+    with pytest.raises(OSError):
+        service.apply(FirstRunProfile(str(tmp_path), "local", "balanced", False, True))
+    assert not settings.exists()
+
+
+def test_corrupt_settings_cannot_grant_consent_or_skip_setup(tmp_path):
+    from core.desktop_settings import load_desktop_settings
+
+    settings = tmp_path / "settings.json"
+    settings.write_bytes(b"\xff")
+    assert load_desktop_settings(settings) == {}
+    settings.write_text('{"voice_consent":"false","first_run_complete":1,"profile_version":[],"model":"local"}')
+    assert load_desktop_settings(settings) == {"model": "local"}

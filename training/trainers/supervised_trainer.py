@@ -11,7 +11,7 @@ import torch.nn as nn
 import torch.optim as optim
 from torch.utils.data import DataLoader, TensorDataset
 from typing import Optional, Dict, Any, List, Callable, Union
-from sklearn.base import BaseEstimator
+from sklearn.base import BaseEstimator, is_classifier
 from sklearn.metrics import accuracy_score, mean_squared_error
 
 from core.logger import logger
@@ -53,9 +53,16 @@ class SupervisedTrainer:
         # former unconditional accuracy default attempted classification
         # metrics on continuous regression targets.
         self.is_pytorch = isinstance(model, nn.Module)
-        self.is_classification = bool(
-            self.is_pytorch and getattr(model, "output_size", 1) > 1
-        )
+        if self.is_pytorch:
+            self.is_classification = getattr(model, "output_size", 1) > 1
+        elif isinstance(model, BaseEstimator):
+            self.is_classification = is_classifier(model)
+        else:
+            # Local estimators such as RandomForest do not inherit BaseEstimator.
+            self.is_classification = (
+                getattr(model, "_estimator_type", None) == "classifier"
+                or callable(getattr(model, "predict_proba", None))
+            )
         self.metrics = metrics or (["accuracy"] if self.is_classification else ["mse"])
         if not self.is_classification and "accuracy" in self.metrics:
             logger.warning("Accuracy is not defined for continuous regression targets; using mse.")
@@ -74,7 +81,7 @@ class SupervisedTrainer:
                 self.optimizer = optim.Adam(model.parameters(), lr=config.model.learning_rate)
             if criterion is None:
                 # Default to CrossEntropyLoss for classification, MSE for regression
-                if hasattr(model, "output_size") and model.output_size > 1:
+                if self.is_classification:
                     self.criterion = nn.CrossEntropyLoss()
                 else:
                     self.criterion = nn.MSELoss()
@@ -117,11 +124,11 @@ class SupervisedTrainer:
         # Convert numpy arrays to tensors if using PyTorch
         if self.is_pytorch:
             X_train = self._to_tensor(X_train)
-            y_train = self._to_tensor(y_train)
+            y_train = self._target_tensor(y_train)
 
             if X_val is not None and y_val is not None:
                 X_val = self._to_tensor(X_val)
-                y_val = self._to_tensor(y_val)
+                y_val = self._target_tensor(y_val)
             elif validation_split > 0:
                 # Split training data for validation
                 split_idx = int(len(X_train) * (1 - validation_split))
@@ -193,16 +200,11 @@ class SupervisedTrainer:
             # Scikit-learn style training
             self.model.fit(X_train, y_train)
 
-            # Evaluate
+            for name, score in self.evaluate(X_train, y_train).items():
+                self.history[name].append(score)
             if X_val is not None and y_val is not None:
-                for metric in self.metrics:
-                    if metric == "accuracy":
-                        score = accuracy_score(y_val, self.model.predict(X_val))
-                    elif metric == "mse":
-                        score = mean_squared_error(y_val, self.model.predict(X_val))
-                    else:
-                        score = 0.0
-                    self.history[metric].append(score)
+                for name, score in self.evaluate(X_val, y_val).items():
+                    self.history[f"val_{name}"].append(score)
 
         return self.history
 
@@ -258,7 +260,7 @@ class SupervisedTrainer:
                 num_batches += 1
 
                 # Store predictions and targets
-                if hasattr(self.model, "output_size") and self.model.output_size > 1:
+                if self.is_classification:
                     # Classification
                     preds = torch.argmax(outputs, dim=1)
                 else:
@@ -292,6 +294,11 @@ class SupervisedTrainer:
             return torch.from_numpy(data).float()
         return data
 
+    def _target_tensor(self, data: Union[np.ndarray, torch.Tensor]) -> torch.Tensor:
+        if self.is_classification and data.ndim == 1:
+            return torch.as_tensor(data, dtype=torch.long)
+        return self._to_tensor(data)
+
     def predict(self, X: Union[np.ndarray, torch.Tensor]) -> np.ndarray:
         """
         Make predictions using the trained model.
@@ -307,7 +314,7 @@ class SupervisedTrainer:
             X = self._to_tensor(X).to(self.device)
             with torch.no_grad():
                 outputs = self.model(X)
-                if hasattr(self.model, "output_size") and self.model.output_size > 1:
+                if self.is_classification:
                     # Classification: return class indices
                     preds = torch.argmax(outputs, dim=1)
                 else:
@@ -334,7 +341,7 @@ class SupervisedTrainer:
         """
         if self.is_pytorch:
             X = self._to_tensor(X)
-            y = self._to_tensor(y)
+            y = self._target_tensor(y)
             test_dataset = TensorDataset(X, y)
             test_loader = DataLoader(test_dataset, batch_size=32, shuffle=False)
             return self._evaluate(test_loader)

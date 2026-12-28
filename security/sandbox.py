@@ -37,17 +37,8 @@ class PathSandbox:
         if not p.is_absolute():
             p = self.roots[0] / p
         p = p.resolve()
-        ok = False
-        for root in self.roots:
-            try:
-                p.relative_to(root)
-                ok = True
-                if write:
-                    p.relative_to(self.roots[0])
-                break
-            except ValueError:
-                continue
-        if not ok:
+        allowed_roots = self.roots[:1] if write else self.roots
+        if not any(p.is_relative_to(root) for root in allowed_roots):
             raise SecurityError(f"Path outside sandbox: {path}")
         return p
 

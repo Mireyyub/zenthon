@@ -233,8 +233,6 @@ class TestModelPerformance(unittest.TestCase):
             SimpleNN(input_size=10, hidden_sizes=[64, 32], output_size=1),
             SimpleNN(input_size=10, hidden_sizes=[128, 64, 32], output_size=1),
         ]
-        latencies = []
-
         for model in models:
             trainer = SupervisedTrainer(
                 model=model,
@@ -243,18 +241,19 @@ class TestModelPerformance(unittest.TestCase):
             )
 
             # Warm up
-            trainer.predict(X[:5])
+            expected = trainer.predict(X)
+            self.assertEqual(expected.shape, (n_samples, 1))
+            self.assertTrue(np.isfinite(expected).all())
 
-            # Time inference
-            start_time = time.time()
+            # SIMD and scheduling can reverse the order of tiny inference times.
+            # Measure each model against a per-batch budget after warm-up.
+            timings = []
             for _ in range(10):
-                trainer.predict(X)
-            latency = (time.time() - start_time) / 10
-            latencies.append(latency)
-
-        # Larger models should have higher latency
-        self.assertLess(latencies[0], latencies[1])
-        self.assertLess(latencies[1], latencies[2])
+                start_time = time.perf_counter()
+                prediction = trainer.predict(X)
+                timings.append(time.perf_counter() - start_time)
+                np.testing.assert_allclose(prediction, expected)
+            self.assertLess(np.median(timings), 0.1)
 
     def test_memory_usage(self):
         """Test memory usage of models."""

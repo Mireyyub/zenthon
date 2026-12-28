@@ -15,7 +15,7 @@ def test_runner_desktop_uses_combined_runtime(monkeypatch):
     assert runner.main(["--desktop", "--port", "8123"]) == 0
     assert calls == [
         (
-            ["/venv/python", "-m", "interfaces.desktop.runtime", "--host", "127.0.0.1", "--port", "8123"],
+            [str(Path("/venv/python")), "-m", "interfaces.desktop.runtime", "--host", "127.0.0.1", "--port", "8123"],
             runner.ROOT,
         )
     ]

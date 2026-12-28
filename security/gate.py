@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
-from typing import Any, Dict, Optional
+from typing import Any, Dict
 
+from core.exceptions import ToolContractError
 from security.allowlist import tool_allowlist
 from security.audit import audit_log
 from security.permissions import permissions
@@ -58,13 +59,23 @@ def gate_tool(
     )
 
 
-def safe_tool_call(name: str, arg: str = "", user: str = "agent", approved: bool = False) -> Any:
+def safe_tool_call(
+    name: str, arg: str | Dict[str, Any] = "", user: str = "agent", approved: bool = False
+) -> Any:
+    """Audit both legacy text and structured calls through the same policy gate."""
     from tools.registry import tool_registry
 
     try:
-        result = tool_registry.dispatch(name, arg, user=user, approved=approved)
+        if isinstance(arg, dict):
+            # Control arguments belong to the caller, never to the tool payload.
+            if {"user", "approved", "name", "self"} & arg.keys():
+                raise ToolContractError("Reserved tool argument")
+            tool_allowlist.require(name)
+            result = tool_registry.call(name, user=user, approved=approved, **arg)
+        else:
+            result = tool_registry.dispatch(name, arg, user=user, approved=approved)
         audit_log.log("tool.call", user=user, details={"tool": name}, success=True)
         return result
     except Exception as e:
-        audit_log.log("tool.call", user=user, details={"tool": name, "error": str(e)}, success=False)
+        audit_log.log("tool.call", user=user, details={"tool": name, "error": type(e).__name__}, success=False)
         raise

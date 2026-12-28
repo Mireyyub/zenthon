@@ -1,52 +1,81 @@
 """
 Leon FastAPI – cognitive + multimodal + crew endpoints.
 
+Default bind is localhost only (security). Override for LAN:
+
     uvicorn interfaces.api.main:app --host 0.0.0.0 --port 8000
+
+Canonical API: /api/v1/*
+WebSocket: /ws (Phase 4 typed events)
+Legacy root routes remain for compatibility.
+CORS: localhost Vite UI (Phase 9).
 """
 
 from __future__ import annotations
 
 import ipaddress
+import os
 from typing import Any, Dict, List, Optional
 
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
-from core.exceptions import SecurityError, ToolApprovalRequiredError, ZenthonError
-from core.logger import logger
+from interfaces.api.errors import raise_operation_error as _raise_operation_error
 
 app = FastAPI(
     title="Leon AI Platform",
-    description="Cognitive API: think / cycle / crew / teach / media",
+    description=(
+        "Cognitive API v0.8 prototype. "
+        "Prefer /api/v1/* . WebSocket /ws for typed events. "
+        "React UI under ui/ (Phase 9) — no AI in browser."
+    ),
     version="0.8.0",
 )
 
+# CORS for local Vite React client (Phase 9)
+_cors_origins = [
+    o.strip()
+    for o in os.getenv(
+        "LEON_CORS_ORIGINS",
+        "http://127.0.0.1:5173,http://localhost:5173",
+    ).split(",")
+    if o.strip()
+]
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=_cors_origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
-def _raise_operation_error(error: Exception) -> None:
-    """Map expected local failures without exposing raw internal details."""
-    if isinstance(error, ToolApprovalRequiredError):
-        raise HTTPException(
-            status_code=409,
-            detail={"code": error.code, "message": error.message},
-        ) from error
-    if isinstance(error, SecurityError):
-        raise HTTPException(
-            status_code=403,
-            detail={"code": error.code, "message": error.message},
-        ) from error
-    if isinstance(error, ZenthonError):
-        raise HTTPException(
-            status_code=400,
-            detail={"code": error.code, "message": error.message},
-        ) from error
-    logger.error(f"Unhandled local API error: {type(error).__name__}: {error}")
-    raise HTTPException(
-        status_code=500,
-        detail={
-            "code": "INTERNAL_OPERATION_ERROR",
-            "message": "The local operation could not be completed. Inspect the local application log.",
-        },
-    ) from error
+# ── mount v1 gateway ─────────────────────────────────────────────
+from interfaces.api.v1.router import api_v1_router  # noqa: E402
+
+app.include_router(api_v1_router)
+
+# ── WebSocket /ws (Phase 4) ──────────────────────────────────────
+try:
+    from interfaces.websocket.server import register_websocket
+
+    register_websocket(app)
+except Exception as _ws_err:  # pragma: no cover
+    import logging
+
+    logging.getLogger("leon").warning("WebSocket not registered: %s", _ws_err)
+
+
+def _default_host() -> str:
+    return os.getenv("LEON_API_HOST", os.getenv("ZENTHON_API_HOST", "127.0.0.1")).strip() or "127.0.0.1"
+
+
+def _default_port() -> int:
+    raw = os.getenv("LEON_API_PORT", os.getenv("ZENTHON_API_PORT", "8000")).strip()
+    try:
+        return int(raw)
+    except ValueError:
+        return 8000
 
 
 class ThinkRequest(BaseModel):
@@ -114,30 +143,39 @@ class ImageGenerateRequest(BaseModel):
 class SpeechRequest(BaseModel):
     path: Optional[str] = None
     text: Optional[str] = None
-    mode: str = "stt"  # stt | tts
+    mode: str = "stt"
 
 
 @app.get("/")
 def root() -> Dict[str, Any]:
+    endpoints = [
+        "/health",
+        "/status",
+        "/native-core/status",
+        "/native-core/events",
+        "/think",
+        "/reason",
+        "/cycle",
+        "/crew",
+        "/orchestrate",
+        "/self-improve/sync",
+        "/teach",
+        "/volumes",
+        "/media/understand",
+        "/media/generate",
+        "/audio",
+    ]
     return {
         "name": "Leon",
-        "endpoints": [
-            "/health",
-            "/status",
-            "/native-core/status",
-            "/native-core/events",
-            "/think",
-            "/reason",
-            "/cycle",
-            "/crew",
-            "/orchestrate",
-            "/self-improve/sync",
-            "/teach",
-            "/volumes",
-            "/media/understand",
-            "/media/generate",
-            "/audio",
-        ],
+        "version": "0.8.0",
+        "bind_policy": "default 127.0.0.1 — set LEON_API_HOST to expose",
+        "api_v1": "/api/v1",
+        "websocket": "/ws",
+        "ui": "ui/ (Vite React Phase 9)",
+        "endpoints": endpoints,
+        "legacy_endpoints": endpoints,
+        "docs": "/docs",
+        "public_surface": "docs/PUBLIC_SURFACE.md",
     }
 
 
@@ -160,7 +198,6 @@ def status() -> Dict[str, Any]:
 
 @app.get("/native-core/status")
 def native_core_status() -> Dict[str, Any]:
-    """Expose the active acceleration source without claiming a missing binary is healthy."""
     from native_core import health_report
 
     return health_report()
@@ -168,7 +205,7 @@ def native_core_status() -> Dict[str, Any]:
 
 def _require_loopback(request: Request) -> None:
     """Keep desktop bridge telemetry on the local machine by default."""
-    host = request.client.host if request.client else "127.0.0.1"
+    host = request.client.host if request.client else ""
     if host == "testclient":
         return
     try:
@@ -183,6 +220,7 @@ def _require_loopback(request: Request) -> None:
 
 
 @app.get("/native-core/events")
+@app.get("/api/v1/native-core/events", tags=["v1"])
 def native_core_events(
     request: Request,
     limit: int = 50,
@@ -256,7 +294,6 @@ def crew_endpoint(req: CrewRequest) -> Dict[str, Any]:
 
 @app.post("/orchestrate")
 def orchestrate_endpoint(req: OrchestrateRequest) -> Dict[str, Any]:
-    """Run approved production agents with explicit shared context."""
     try:
         from agents.unified_orchestrator import unified_orchestrator
 
@@ -344,7 +381,9 @@ def media_generate(req: ImageGenerateRequest) -> Dict[str, Any]:
     try:
         from multimodal.generate import generate_image
 
-        return generate_image(req.prompt, width=req.width, height=req.height, style=req.style, seed=req.seed)
+        return generate_image(
+            req.prompt, width=req.width, height=req.height, style=req.style, seed=req.seed
+        )
     except Exception as e:
         _raise_operation_error(e)
 
@@ -369,10 +408,13 @@ def audio_endpoint(req: SpeechRequest) -> Dict[str, Any]:
         _raise_operation_error(e)
 
 
-def run(host: str = "0.0.0.0", port: int = 8000) -> None:
+def run(host: Optional[str] = None, port: Optional[int] = None) -> None:
+    """Start uvicorn. Defaults: 127.0.0.1:8000 (not 0.0.0.0)."""
     import uvicorn
 
-    uvicorn.run("interfaces.api.main:app", host=host, port=port, reload=False)
+    h = host if host is not None else _default_host()
+    p = port if port is not None else _default_port()
+    uvicorn.run("interfaces.api.main:app", host=h, port=p, reload=False)
 
 
 if __name__ == "__main__":

@@ -135,7 +135,10 @@ class ReasoningEngine:
                 }.get(strategy, "auto")
                 result = self._brain.think(request, goal=goal, reasoning_mode=mode)
                 conclusion = str(result.get("conclusion") or "").strip()
-                if conclusion:
+                llm_used = bool(result.get("llm_used"))
+                # Offline reasoning templates describe the process. They are
+                # neither model output nor new evidence for an unknown answer.
+                if conclusion and llm_used:
                     candidates.append(
                         (conclusion, "llm", float(result.get("confidence") or 0.55))
                     )
@@ -147,7 +150,6 @@ class ReasoningEngine:
                             ref=result.get("reasoning_mode") or "llm",
                         )
                     )
-                llm_used = bool(result.get("llm_used"))
                 brain_method = result.get("reasoning_mode") or brain_method
             except Exception as e:
                 logger.warning(f"ReasoningEngine brain: {e}")

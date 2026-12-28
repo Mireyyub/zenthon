@@ -77,10 +77,14 @@ class DecisionTree:
         # Sample a subset of features (for Random Forest)
         feature_idxs = random.sample(range(n_features), int(np.sqrt(n_features)))
 
+        # Compute the parent once per node. Dense class IDs also support string
+        # labels and avoid allocating an array up to the largest raw label.
+        _, labels = np.unique(y, return_inverse=True)
+        parent_entropy = self._entropy(labels)
         for feature_idx in feature_idxs:
-            thresholds = np.unique(X[:, feature_idx])
+            thresholds = np.unique(X[:, feature_idx])[:-1]
             for threshold in thresholds:
-                gain = self._information_gain(X, y, feature_idx, threshold)
+                gain = self._information_gain(X, labels, feature_idx, threshold, parent_entropy)
                 if gain > best_gain:
                     best_gain = gain
                     best_split = {
@@ -91,15 +95,19 @@ class DecisionTree:
 
         return best_split
 
-    def _information_gain(self, X: np.ndarray, y: np.ndarray, feature_idx: int, threshold: float) -> float:
+    def _information_gain(
+        self, X: np.ndarray, y: np.ndarray, feature_idx: int, threshold: float,
+        parent_entropy: Optional[float] = None,
+    ) -> float:
         """Calculate information gain for a split."""
         # Parent entropy
-        parent_entropy = self._entropy(y)
+        if parent_entropy is None:
+            parent_entropy = self._entropy(y)
 
         # Split the data
         left_idxs, right_idxs = self._split(X, feature_idx, threshold)
 
-        if len(left_idxs) == 0 or len(right_idxs) == 0:
+        if min(len(left_idxs), len(right_idxs)) < self.min_samples_leaf:
             return 0
 
         # Weighted child entropy
@@ -120,8 +128,8 @@ class DecisionTree:
     def _entropy(self, y: np.ndarray) -> float:
         """Calculate entropy of a label distribution."""
         hist = np.bincount(y)
-        ps = hist / len(y)
-        return -np.sum([p * np.log2(p) for p in ps if p > 0])
+        ps = hist[hist > 0] / len(y)
+        return -float(ps @ np.log2(ps))
 
     def _most_common_label(self, y: np.ndarray) -> int:
         """Get the most common label in a set."""

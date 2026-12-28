@@ -28,6 +28,7 @@ test:
 documentation:
   - docs/**
   - README.md
+  - "*.md"
 
 # API
 api:
@@ -54,7 +55,3 @@ enhancement:
 # Refactor
 refactor:
   - any: ["refactor", "improve", "optimize"]
-
-# Documentation
-documentation:
-  - any: ["docs", "documentation", "readme"]

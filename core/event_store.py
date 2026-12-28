@@ -10,9 +10,10 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import datetime, timezone
+import math
 from pathlib import Path
 import threading
-from typing import Any, Dict, Iterable, List, Optional, TYPE_CHECKING
+from typing import Any, Dict, List, Optional, TYPE_CHECKING
 
 from core.logger import logger
 from core.persistence import read_json, write_json
@@ -84,7 +85,7 @@ def _safe_scalar(value: Any) -> Optional[Any]:
     if isinstance(value, int):
         return value
     if isinstance(value, float):
-        return round(value, 6)
+        return round(value, 6) if math.isfinite(value) else None
     if isinstance(value, str):
         return value[:160]
     return None
@@ -166,7 +167,7 @@ class EventRecord:
             "timestamp": self.timestamp,
             "severity": self.severity,
             "summary": self.summary,
-            "data": self.data,
+            "data": self.data.copy(),
             "redacted_field_count": self.redacted_field_count,
         }
 
@@ -213,13 +214,16 @@ class EventReadModel:
     def feed(self, limit: int = 50, after_event_id: Optional[str] = None) -> Dict[str, Any]:
         bounded_limit = max(1, min(int(limit), 200))
         with self._lock:
-            records: Iterable[EventRecord] = self._records
             if after_event_id:
+                # An expired cursor resumes at the oldest retained event.
+                start = 0
                 for index, record in enumerate(self._records):
                     if record.event_id == after_event_id:
-                        records = self._records[index + 1 :]
+                        start = index + 1
                         break
-            selected = list(records)[-bounded_limit:]
+                selected = self._records[start : start + bounded_limit]
+            else:
+                selected = self._records[-bounded_limit:]
             events = [record.as_dict() for record in selected]
         return {
             "events": events,

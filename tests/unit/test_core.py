@@ -117,11 +117,14 @@ class TestAILogger(unittest.TestCase):
     def setUp(self):
         """Set up test fixtures."""
         self.temp_dir = tempfile.mkdtemp()
-        self.logger = AILogger(log_dir=self.temp_dir, verbose=False)
+        self.logger = AILogger(name=self.id(), log_dir=self.temp_dir, verbose=False)
 
     def tearDown(self):
         """Clean up test fixtures."""
-        shutil.rmtree(self.temp_dir, ignore_errors=True)
+        for handler in self.logger.logger.handlers[:]:
+            self.logger.logger.removeHandler(handler)
+            handler.close()
+        shutil.rmtree(self.temp_dir)
 
     def test_logging_levels(self):
         """Test different logging levels."""
@@ -145,7 +148,10 @@ class TestAILogger(unittest.TestCase):
         stale_dir = tempfile.mkdtemp()
         stale = AILogger(name="AI_System_stale_handler", log_dir=stale_dir, verbose=False)
         stale.info("before cleanup")
-        shutil.rmtree(stale_dir, ignore_errors=True)
+        # Release Windows file locks but leave the stale handler registered.
+        for handler in stale.logger.handlers:
+            handler.close()
+        shutil.rmtree(stale_dir)
 
         stale.info("after cleanup")
         file_handlers = [h for h in stale.logger.handlers if hasattr(h, "baseFilename")]

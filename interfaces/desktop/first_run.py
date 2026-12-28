@@ -7,7 +7,6 @@ import os
 import platform
 from pathlib import Path
 from typing import Any, Dict, Optional
-from urllib.parse import urlparse
 
 from core.desktop_settings import desktop_settings_path, load_desktop_settings, update_desktop_settings
 
@@ -85,9 +84,10 @@ class FirstRunProfile:
     def from_settings(cls, settings: Dict[str, Any], hardware: HardwareProfile) -> "FirstRunProfile":
         from core.config import config
 
+        local_model = config.llm.model if config.llm.provider == "ollama" else ""
         return cls(
             data_dir=str(settings.get("data_dir") or config.path.data_dir),
-            model=str(settings.get("model") or config.llm.model or hardware.recommended_model),
+            model=str(settings.get("model") or local_model or hardware.recommended_model),
             performance_mode=str(settings.get("performance_mode") or hardware.recommended_mode),
             voice_consent=bool(settings.get("voice_consent", False)),
             event_persist=bool(settings.get("event_persist", True)),
@@ -123,6 +123,8 @@ class FirstRunService:
         return not self.current_profile().first_run_complete
 
     def apply(self, profile: FirstRunProfile) -> FirstRunProfile:
+        if not str(profile.data_dir).strip():
+            raise ValueError("A data directory is required")
         data_dir = Path(profile.data_dir).expanduser().resolve()
         if str(data_dir) == data_dir.anchor:
             raise ValueError("Data directory cannot be a filesystem root")
@@ -130,7 +132,10 @@ class FirstRunService:
             raise ValueError("Unsupported performance mode")
         if not profile.model.strip():
             raise ValueError("A local model name is required")
-        data_dir.mkdir(parents=True, exist_ok=True)
+        from core.config import paths_for_data_dir
+
+        # Validate subdirectories before marking a profile complete on disk.
+        paths_for_data_dir(data_dir).ensure()
         completed = FirstRunProfile(
             data_dir=str(data_dir),
             model=profile.model.strip(),
@@ -142,34 +147,54 @@ class FirstRunService:
         )
         update_desktop_settings(completed.as_dict(), self.settings_path)
         if self.settings_path == desktop_settings_path():
-            from core.config import apply_desktop_profile
+            from core.config import apply_desktop_profile, config
             from core.event_bus import event_bus
 
+            previous_model = config.llm.model
             apply_desktop_profile(
                 data_dir=data_dir,
                 model=completed.model,
                 event_persist=completed.event_persist,
             )
+            if previous_model != config.llm.model:
+                from brain.llm.client import get_llm_client
+
+                get_llm_client(force_new=True)
             event_bus.reconfigure_read_model()
         return completed
 
 
 def model_health(timeout_seconds: float = 3.0) -> Dict[str, Any]:
-    """Probe only a loopback Ollama model; never starts, pulls, or downloads it."""
+    """List installed local models without loading one or changing the shared client."""
     try:
-        from brain.llm.client import get_llm_client
+        import httpx
+        from core.config import config
 
-        client = get_llm_client(force_new=True)
-        hostname = urlparse(client.config.base_url).hostname
-        if client.config.provider != "ollama" or hostname not in {"127.0.0.1", "::1", "localhost"}:
+        llm = config.llm
+        endpoint = httpx.URL(llm.base_url)
+        if (
+            llm.provider != "ollama"
+            or endpoint.scheme not in {"http", "https"}
+            or endpoint.host not in {"127.0.0.1", "::1", "localhost"}
+            or endpoint.userinfo
+        ):
             return {
-                "provider": client.config.provider,
+                "provider": llm.provider,
                 "reachable": False,
                 "status": "not-probed",
                 "detail": "First-run setup probes loopback Ollama only.",
-                "model": client.config.model,
+                "model": llm.model,
             }
-        client.config.timeout = min(max(float(timeout_seconds), 0.5), 5.0)
-        return client.health_check()
+        base_path = endpoint.path.rstrip("/").removesuffix("/v1")
+        tags_url = endpoint.copy_with(path=f"{base_path}/api/tags", query=None)
+        response = httpx.get(
+            tags_url,
+            timeout=min(max(float(timeout_seconds), 0.5), 5.0),
+            trust_env=False,
+            follow_redirects=False,
+        )
+        response.raise_for_status()
+        models = [item["name"] for item in response.json()["models"]]
+        return {"provider": "ollama", "reachable": True, "model": llm.model, "models": models}
     except Exception as error:
         return {"reachable": False, "error": f"{type(error).__name__}: {error}"}

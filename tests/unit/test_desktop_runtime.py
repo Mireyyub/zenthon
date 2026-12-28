@@ -20,6 +20,12 @@ def test_desktop_runtime_rejects_non_loopback_host():
         DesktopRuntime(host="0.0.0.0")
 
 
+def test_desktop_runtime_ipv6_endpoint():
+    from interfaces.desktop.runtime import DesktopRuntime
+
+    assert DesktopRuntime(host="::1").endpoint == "http://[::1]:8000"
+
+
 def test_desktop_runtime_starts_and_stops_loopback_api():
     from interfaces.desktop.runtime import DesktopRuntime
 

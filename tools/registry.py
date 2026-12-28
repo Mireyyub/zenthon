@@ -75,12 +75,25 @@ class ToolRegistry:
 
     def call(self, name: str, *, user: str = "agent", approved: bool = False, **kwargs) -> Any:
         """Structured call path; it cannot skip the shared security gate."""
-        tool = self._tools.get(name)
-        if not tool:
-            raise KeyError(f"Tool not found: {name}")
+        from inspect import signature
+
+        from core.exceptions import ToolContractError
         from security.gate import gate_tool
 
-        gate_tool(name, user=user, arg="[structured]", approved=approved)
+        tool = self._tools.get(name)
+        if not tool:
+            raise ToolContractError(f"Tool not found: {name}")
+        if kwargs.keys() - tool.parameters.keys():
+            raise ToolContractError("Unexpected tool argument")
+        for key, value in kwargs.items():
+            if tool.parameters[key] == "str" and not isinstance(value, str):
+                raise ToolContractError(f"{key} must be a string")
+        try:
+            signature(tool.func).bind(**kwargs)
+        except TypeError as exc:
+            raise ToolContractError("Missing or invalid tool argument") from exc
+
+        gate_tool(name, user=user, arg=kwargs.get("path", "[structured]"), approved=approved)
         return tool.func(**kwargs)
 
     def dispatch(self, name: str, arg: str = "", *, user: str = "agent", approved: bool = False) -> Any:

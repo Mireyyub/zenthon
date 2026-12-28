@@ -32,7 +32,7 @@ def main(argv: list | None = None) -> int:
     print("=" * 64)
 
     if args.smoke:
-        report = smoke_test()
+        report = smoke_test(check_llm=not args.no_llm_check)
         print(json.dumps(report, ensure_ascii=False, indent=2, default=str))
         print("=" * 64)
         return 0 if report.get("overall_ok") else 1

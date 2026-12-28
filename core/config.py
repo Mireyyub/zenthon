@@ -9,11 +9,12 @@ Env:
 from __future__ import annotations
 
 import os
+import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, Optional
 
-from core.desktop_settings import load_desktop_settings
+from core.desktop_settings import desktop_settings_path, load_desktop_settings
 
 
 def _repo_root() -> Path:
@@ -177,16 +178,24 @@ class SystemConfig:
         return load_config(config_file)
 
 
-def _build_paths() -> PathConfig:
-    root = _repo_root()
-    desktop_settings = load_desktop_settings()
-    data_override = _env("LEON_DATA_DIR", "", "ZENTHON_DATA_DIR") or desktop_settings.get("data_dir", "")
+def _build_paths(data_dir_default: Optional[str] = None) -> PathConfig:
+    if data_dir_default is None:
+        data_dir_default = load_desktop_settings().get("data_dir", "")
+    data_override = _env("LEON_DATA_DIR", data_dir_default, "ZENTHON_DATA_DIR")
     if data_override:
         data_dir = Path(str(data_override)).expanduser()
-    elif os.name == "nt":
-        data_dir = Path(os.getenv("LOCALAPPDATA") or Path.home() / "AppData" / "Local") / "Zenthon" / "data"
+    elif os.name == "nt" or getattr(sys, "frozen", False):
+        data_dir = desktop_settings_path().parent / "data"
     else:
-        data_dir = root / "data"
+        data_dir = _repo_root() / "data"
+    return paths_for_data_dir(data_dir)
+
+
+def paths_for_data_dir(data_dir: Path) -> PathConfig:
+    """Use the same layout for setup validation and the running application."""
+    root = _repo_root()
+    # PyInstaller's bundle holds resources and can be read-only or temporary.
+    writable = desktop_settings_path().parent if getattr(sys, "frozen", False) else root
     leon_dir = data_dir / "leon"
     return PathConfig(
         base_dir=root,
@@ -198,15 +207,16 @@ def _build_paths() -> PathConfig:
         learning_dir=leon_dir / "learning",
         traces_dir=leon_dir / "traces",
         checkpoints_dir=leon_dir / "checkpoints",
-        logs_dir=root / "logs",
+        logs_dir=writable / "logs",
         models_dir=root / "models",
         datasets_dir=data_dir / "datasets",
-        saved_models_dir=root / "models" / "saved_models",
+        saved_models_dir=writable / "models" / "saved_models",
     )
 
 
-def _build_llm() -> LLMSettings:
-    desktop_settings = load_desktop_settings()
+def _build_llm(desktop_model: Optional[str] = None) -> LLMSettings:
+    if desktop_model is None:
+        desktop_model = load_desktop_settings().get("model", "")
     provider = _env("LEON_LLM_PROVIDER", "ollama", "ZENTHON_LLM_PROVIDER", "LLM_PROVIDER").lower()
     ollama_host = _env("LEON_OLLAMA_HOST", "http://localhost:11434", "OLLAMA_HOST").rstrip("/")
     presets = {
@@ -232,18 +242,23 @@ def _build_llm() -> LLMSettings:
         },
     }
     preset = presets.get(provider, presets["ollama"])
+    # A provider-specific credential must never be used for another provider.
+    key_aliases = {
+        "openai": ("OPENAI_API_KEY",),
+        "xai": ("XAI_API_KEY",),
+        "groq": ("GROQ_API_KEY",),
+    }
     api_key = _env(
         "LEON_LLM_API_KEY",
         preset.get("api_key", ""),
         "ZENTHON_LLM_API_KEY",
-        "OPENAI_API_KEY",
-        "XAI_API_KEY",
-        "GROQ_API_KEY",
+        *key_aliases.get(provider, ()),
     )
     if provider == "ollama" and not api_key:
         api_key = "ollama"
     base_url = _env("LEON_LLM_BASE_URL", preset["base_url"], "ZENTHON_LLM_BASE_URL")
-    model = _env("LEON_LLM_MODEL", str(desktop_settings.get("model") or preset["model"]), "ZENTHON_LLM_MODEL")
+    default_model = desktop_model if provider == "ollama" and desktop_model else preset["model"]
+    model = _env("LEON_LLM_MODEL", default_model, "ZENTHON_LLM_MODEL")
     embed_model = _env("LEON_EMBED_MODEL", "nomic-embed-text", "ZENTHON_EMBED_MODEL")
     return LLMSettings(
         provider=provider,
@@ -273,22 +288,20 @@ def _build_llm() -> LLMSettings:
     )
 
 
+def _event_persist(default: bool) -> bool:
+    return _as_bool(_env("LEON_EVENT_PERSIST", "", "ZENTHON_EVENT_PERSIST"), default)
+
+
 def load_config(config_file: Optional[str] = None) -> SystemConfig:
     """Env-dən SystemConfig qur. config_file hələ optional (Faza 1)."""
+    desktop = load_desktop_settings()
     cfg = SystemConfig(
-        path=_build_paths(),
-        llm=_build_llm(),
+        path=_build_paths(desktop.get("data_dir", "")),
+        llm=_build_llm(desktop.get("model", "")),
         model=ModelConfig(),
         training=TrainingConfig(),
         events=EventSettings(
-            persist=_as_bool(
-                _env(
-                    "LEON_EVENT_PERSIST",
-                    "1" if load_desktop_settings().get("event_persist", True) else "0",
-                    "ZENTHON_EVENT_PERSIST",
-                ),
-                True,
-            ),
+            persist=_event_persist(desktop.get("event_persist", True)),
             max_records=_bounded_int(
                 _env("LEON_EVENT_HISTORY_MAX", "500", "ZENTHON_EVENT_HISTORY_MAX"),
                 default=500,
@@ -306,26 +319,10 @@ def load_config(config_file: Optional[str] = None) -> SystemConfig:
 
 def apply_desktop_profile(data_dir: Path | str, model: str, event_persist: bool) -> SystemConfig:
     """Apply completed local first-run choices to the active process configuration."""
-    data_path = Path(data_dir).expanduser().resolve()
-    previous = config.path
-    config.path = PathConfig(
-        base_dir=previous.base_dir,
-        data_dir=data_path,
-        leon_dir=data_path / "leon",
-        facts_dir=data_path / "leon" / "facts",
-        graph_dir=data_path / "leon" / "graph",
-        memory_dir=data_path / "leon" / "memory",
-        learning_dir=data_path / "leon" / "learning",
-        traces_dir=data_path / "leon" / "traces",
-        checkpoints_dir=data_path / "leon" / "checkpoints",
-        logs_dir=previous.logs_dir,
-        models_dir=previous.models_dir,
-        datasets_dir=data_path / "datasets",
-        saved_models_dir=previous.saved_models_dir,
-    )
-    config.llm.model = model
-    config.events.persist = bool(event_persist)
-    config.ensure_dirs()
+    config.path = _build_paths(str(Path(data_dir).expanduser().resolve())).ensure()
+    if config.llm.provider == "ollama":
+        config.llm.model = _env("LEON_LLM_MODEL", model, "ZENTHON_LLM_MODEL")
+    config.events.persist = _event_persist(event_persist)
     return config
 
 

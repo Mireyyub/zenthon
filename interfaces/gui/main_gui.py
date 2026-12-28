@@ -36,7 +36,9 @@ class FirstRunWizard(tk.Toplevel):
         self.geometry("680x510")
         self.minsize(620, 450)
         self.configure(background="#06101D")
-        self.transient(parent)
+        # A transient of the withdrawn startup root can be invisible on Windows.
+        if parent.state() != "withdrawn":
+            self.transient(parent)
         self.protocol("WM_DELETE_WINDOW", self._skip)
 
         self.data_dir = tk.StringVar(value=current.data_dir)
@@ -137,19 +139,37 @@ class FirstRunWizard(tk.Toplevel):
             self.data_dir.set(selected)
 
     def _refresh_model_status(self) -> None:
+        results = queue.SimpleQueue()
+
         def worker() -> None:
             from interfaces.desktop.first_run import model_health
 
-            report = model_health()
-            if report.get("reachable"):
+            results.put(model_health())
+
+        def render_status() -> None:
+            try:
+                report = results.get_nowait()
+            except queue.Empty:
+                self._poll = self.after(100, render_status)
+                return
+            self._poll = None
+            if report.get("status") == "not-probed":
+                message = report["detail"]
+            elif report.get("reachable"):
                 models = report.get("models") or []
                 model = self.model.get().strip()
                 message = f"Local Ollama service is reachable. Selected model {'is available' if model in models else 'is not installed'}: {model or 'not selected'}"
             else:
                 message = "Local Ollama service is unavailable. Zenthon will use its deterministic fallback until you start Ollama and install a model."
-            self.after(0, lambda: self.model_status.set(message))
+            self.model_status.set(message)
 
         threading.Thread(target=worker, daemon=True).start()
+        self._poll = self.after(100, render_status)
+
+    def destroy(self) -> None:
+        if getattr(self, "_poll", None) is not None:
+            self.after_cancel(self._poll)
+        super().destroy()
 
     def _save(self) -> None:
         from interfaces.desktop.first_run import FirstRunProfile
@@ -189,6 +209,7 @@ class LeonApp:
         self.root.minsize(920, 620)
         self._orch = None
         self.log_queue: queue.Queue = queue.Queue()
+        self._ui_actions: queue.SimpleQueue[Callable[[], None]] = queue.SimpleQueue()
         self.mission_events: list[dict[str, str]] = [
             {"label": "Command center ready", "detail": "Local-first operator surface initialized", "tone": "core"}
         ]
@@ -409,7 +430,7 @@ class LeonApp:
 
         def worker():
             try:
-                self.root.after(0, lambda: self._draw_command_stages(active_index=2, complete=False))
+                self._ui_actions.put(lambda: self._draw_command_stages(active_index=2, complete=False))
                 result = self._orch_lazy().run(query, reasoning_mode="auto", use_session=True)
                 text = (
                     f"Operation : {mode}\n"
@@ -421,16 +442,16 @@ class LeonApp:
                 )
                 if result.get("agent"):
                     text += f"\nAgent trace:\n{json.dumps(result['agent'], ensure_ascii=False, indent=2, default=str)}\n"
-                self.root.after(0, lambda: self._set_text(self.command_output, text))
-                self.root.after(0, lambda: self.command_state.config(text="● RESULT READY", foreground="#70E6B1"))
-                self.root.after(0, lambda: self._draw_command_stages(active_index=3, complete=True))
-                self.root.after(0, lambda: self._append_mission_event("Result ready", f"Source: {result.get('source')} · Confidence: {result.get('confidence')}"))
-                self.root.after(0, lambda: self._log("Command mission complete"))
+                self._ui_actions.put(lambda: self._set_text(self.command_output, text))
+                self._ui_actions.put(lambda: self.command_state.config(text="● RESULT READY", foreground="#70E6B1"))
+                self._ui_actions.put(lambda: self._draw_command_stages(active_index=3, complete=True))
+                self._ui_actions.put(lambda: self._append_mission_event("Result ready", f"Source: {result.get('source')} · Confidence: {result.get('confidence')}"))
+                self._ui_actions.put(lambda: self._log("Command mission complete"))
             except Exception as e:
-                self.root.after(0, lambda: self._set_text(self.command_output, f"Mission error: {e}"))
-                self.root.after(0, lambda: self.command_state.config(text="● ATTENTION REQUIRED", foreground="#F6C760"))
-                self.root.after(0, lambda: self._draw_command_stages(active_index=1, complete=False))
-                self.root.after(0, lambda: self._append_mission_event("Mission paused", str(e)))
+                self._ui_actions.put(lambda message=str(e): self._set_text(self.command_output, f"Mission error: {message}"))
+                self._ui_actions.put(lambda: self.command_state.config(text="● ATTENTION REQUIRED", foreground="#F6C760"))
+                self._ui_actions.put(lambda: self._draw_command_stages(active_index=1, complete=False))
+                self._ui_actions.put(lambda message=str(e): self._append_mission_event("Mission paused", message))
 
         threading.Thread(target=worker, daemon=True).start()
 
@@ -561,11 +582,11 @@ class LeonApp:
                     "tasks": len(kernel.status().get("tasks") or []),
                     "memory": VectorMemory().count(),
                 }
-                self.root.after(0, lambda: self._render_operations(snapshot))
+                self._ui_actions.put(lambda: self._render_operations(snapshot))
             except Exception as error:
-                self.root.after(0, lambda: self.operations_summary.config(text=f"Operations data unavailable: {error}"))
+                self._ui_actions.put(lambda message=str(error): self.operations_summary.config(text=f"Operations data unavailable: {message}"))
             finally:
-                self.root.after(0, lambda: setattr(self, "_operations_refreshing", False))
+                self._ui_actions.put(lambda: setattr(self, "_operations_refreshing", False))
 
         threading.Thread(target=worker, daemon=True).start()
 
@@ -638,11 +659,14 @@ class LeonApp:
                 report = {"profile": profile, "hardware": hardware, "model_health": health}
                 text = json.dumps(report, ensure_ascii=False, indent=2, default=str)
                 reachable = bool(health.get("reachable"))
-                summary = "Local model service reachable" if reachable else "Local model service unavailable; deterministic fallback remains active"
-                self.root.after(0, lambda: self._set_readonly_text(self.local_setup_output, text))
-                self.root.after(0, lambda: self.local_setup_summary.config(text=summary))
+                summary = health.get("detail") or (
+                    "Local model service reachable" if reachable
+                    else "Local model service unavailable; deterministic fallback remains active"
+                )
+                self._ui_actions.put(lambda: self._set_readonly_text(self.local_setup_output, text))
+                self._ui_actions.put(lambda: self.local_setup_summary.config(text=summary))
             except Exception as error:
-                self.root.after(0, lambda: self.local_setup_summary.config(text=f"Local setup unavailable: {error}"))
+                self._ui_actions.put(lambda message=str(error): self.local_setup_summary.config(text=f"Local setup unavailable: {message}"))
 
         threading.Thread(target=worker, daemon=True).start()
 
@@ -715,11 +739,11 @@ class LeonApp:
                     "rolled_back": last_apply.get("rolled_back", False),
                 }
                 text = json.dumps({"diagnosis": diagnosis, "proposal": proposal, "last_apply": last_apply, "mutation_enabled": mutate.get("enabled")}, ensure_ascii=False, indent=2, default=str)
-                self.root.after(0, lambda: self._draw_improve_cycle(data))
-                self.root.after(0, lambda: self._set_text(self.improve_output, text))
-                self.root.after(0, lambda: self.improve_summary.config(text=f"Quality: {quality if quality is not None else '—'} | Mutasiya: {'aktiv' if mutate.get('enabled') else 'qapalı'}"))
+                self._ui_actions.put(lambda: self._draw_improve_cycle(data))
+                self._ui_actions.put(lambda: self._set_text(self.improve_output, text))
+                self._ui_actions.put(lambda: self.improve_summary.config(text=f"Quality: {quality if quality is not None else '—'} | Mutasiya: {'aktiv' if mutate.get('enabled') else 'qapalı'}"))
             except Exception as e:
-                self.root.after(0, lambda: self._set_text(self.improve_output, f"Xəta: {e}"))
+                self._ui_actions.put(lambda message=str(e): self._set_text(self.improve_output, f"Xəta: {message}"))
         threading.Thread(target=worker, daemon=True).start()
 
     def _on_improve_simulate(self) -> None:
@@ -730,10 +754,10 @@ class LeonApp:
                 from brain.self_mutate import self_mutate_engine
 
                 result = {"self_improve": self_improve_engine.auto(rounds=1, dry_run=True), "mutation": self_mutate_engine.auto_cycle(apply_best=False)}
-                self.root.after(0, lambda: self._set_text(self.improve_output, json.dumps(result, ensure_ascii=False, indent=2, default=str)))
-                self.root.after(0, self._on_improve_refresh)
+                self._ui_actions.put(lambda: self._set_text(self.improve_output, json.dumps(result, ensure_ascii=False, indent=2, default=str)))
+                self._ui_actions.put(self._on_improve_refresh)
             except Exception as e:
-                self.root.after(0, lambda: self._set_text(self.improve_output, f"Xəta: {e}"))
+                self._ui_actions.put(lambda message=str(e): self._set_text(self.improve_output, f"Xəta: {message}"))
         threading.Thread(target=worker, daemon=True).start()
 
     def _create_status_bar(self) -> None:
@@ -741,6 +765,13 @@ class LeonApp:
         self.status_bar.pack(side=tk.BOTTOM, fill=tk.X)
 
     def _process_log_queue(self) -> None:
+        # Worker threads only enqueue callbacks. Tk runs them on its own thread.
+        while not self._ui_actions.empty():
+            callback = self._ui_actions.get_nowait()
+            try:
+                callback()
+            except Exception as error:
+                logger.error(f"GUI update failed: {error}")
         try:
             while True:
                 msg = self.log_queue.get_nowait()
@@ -793,10 +824,10 @@ class LeonApp:
                         text += f"  [{e.get('kind')}] {str(e.get('content'))[:120]}\n"
                 if result.get("agent"):
                     text += f"\nAgent:\n{json.dumps(result['agent'], ensure_ascii=False, indent=2, default=str)}\n"
-                self.root.after(0, lambda: self._set_text(self.think_output, text))
-                self.root.after(0, lambda: self._log("Think OK"))
+                self._ui_actions.put(lambda: self._set_text(self.think_output, text))
+                self._ui_actions.put(lambda: self._log("Think OK"))
             except Exception as e:
-                self.root.after(0, lambda: self._set_text(self.think_output, f"Xəta: {e}"))
+                self._ui_actions.put(lambda message=str(e): self._set_text(self.think_output, f"Xəta: {message}"))
 
         threading.Thread(target=worker, daemon=True).start()
 
@@ -821,10 +852,10 @@ class LeonApp:
                 except Exception:
                     pass
                 text = json.dumps(report, ensure_ascii=False, indent=2, default=str)
-                self.root.after(0, lambda: self._set_text(self.teach_output, text))
-                self.root.after(0, lambda: self._log(f"Taught {lid}"))
+                self._ui_actions.put(lambda: self._set_text(self.teach_output, text))
+                self._ui_actions.put(lambda: self._log(f"Taught {lid}"))
             except Exception as e:
-                self.root.after(0, lambda: self._set_text(self.teach_output, str(e)))
+                self._ui_actions.put(lambda message=str(e): self._set_text(self.teach_output, message))
 
         threading.Thread(target=worker, daemon=True).start()
 
@@ -843,9 +874,9 @@ class LeonApp:
                 except Exception:
                     pass
                 text = json.dumps(report, ensure_ascii=False, indent=2, default=str)
-                self.root.after(0, lambda: self._set_text(self.teach_output, text))
+                self._ui_actions.put(lambda: self._set_text(self.teach_output, text))
             except Exception as e:
-                self.root.after(0, lambda: self._set_text(self.teach_output, str(e)))
+                self._ui_actions.put(lambda message=str(e): self._set_text(self.teach_output, message))
 
         threading.Thread(target=worker, daemon=True).start()
 
@@ -858,9 +889,9 @@ class LeonApp:
 
                 report = evaluate_curriculum(vid, teach_first=False)
                 text = json.dumps(report, ensure_ascii=False, indent=2, default=str)
-                self.root.after(0, lambda: self._set_text(self.teach_output, text))
+                self._ui_actions.put(lambda: self._set_text(self.teach_output, text))
             except Exception as e:
-                self.root.after(0, lambda: self._set_text(self.teach_output, str(e)))
+                self._ui_actions.put(lambda message=str(e): self._set_text(self.teach_output, message))
 
         threading.Thread(target=worker, daemon=True).start()
 
@@ -870,9 +901,9 @@ class LeonApp:
                 from core.bootstrap import leon_status
 
                 text = json.dumps(leon_status(), ensure_ascii=False, indent=2, default=str)
-                self.root.after(0, lambda: self._set_text(self.status_output, text))
+                self._ui_actions.put(lambda: self._set_text(self.status_output, text))
             except Exception as e:
-                self.root.after(0, lambda: self._set_text(self.status_output, str(e)))
+                self._ui_actions.put(lambda message=str(e): self._set_text(self.status_output, message))
 
         threading.Thread(target=worker, daemon=True).start()
 
@@ -882,9 +913,9 @@ class LeonApp:
                 from interfaces.api.health import health_report
 
                 text = json.dumps(health_report(), ensure_ascii=False, indent=2, default=str)
-                self.root.after(0, lambda: self._set_text(self.status_output, text))
+                self._ui_actions.put(lambda: self._set_text(self.status_output, text))
             except Exception as e:
-                self.root.after(0, lambda: self._set_text(self.status_output, str(e)))
+                self._ui_actions.put(lambda message=str(e): self._set_text(self.status_output, message))
 
         threading.Thread(target=worker, daemon=True).start()
 
@@ -898,9 +929,9 @@ class LeonApp:
                     ensure_ascii=False,
                     indent=2,
                 )
-                self.root.after(0, lambda: self._set_text(self.status_output, text))
+                self._ui_actions.put(lambda: self._set_text(self.status_output, text))
             except Exception as e:
-                self.root.after(0, lambda: self._set_text(self.status_output, str(e)))
+                self._ui_actions.put(lambda message=str(e): self._set_text(self.status_output, message))
 
         threading.Thread(target=worker, daemon=True).start()
 

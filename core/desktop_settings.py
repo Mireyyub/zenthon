@@ -9,17 +9,28 @@ import tempfile
 from typing import Any, Dict, Optional
 
 
-_ALLOWED_KEYS = frozenset(
-    {
-        "data_dir",
-        "event_persist",
-        "first_run_complete",
-        "model",
-        "performance_mode",
-        "profile_version",
-        "voice_consent",
-    }
-)
+_SETTING_TYPES = {
+    "data_dir": str,
+    "event_persist": bool,
+    "first_run_complete": bool,
+    "model": str,
+    "performance_mode": str,
+    "profile_version": int,
+    "voice_consent": bool,
+}
+
+
+def _preferences(values: Dict[str, Any]) -> Dict[str, Any]:
+    """Do not interpret malformed values such as the string 'false' as consent."""
+    result = {}
+    for key, expected in _SETTING_TYPES.items():
+        value = values.get(key)
+        if type(value) is not expected:
+            continue
+        if isinstance(value, str) and (not value.strip() or "\x00" in value):
+            continue
+        result[key] = value
+    return result
 
 
 def desktop_settings_path() -> Path:
@@ -38,8 +49,8 @@ def load_desktop_settings(path: Optional[Path | str] = None) -> Dict[str, Any]:
     try:
         loaded = json.loads(candidate.read_text(encoding="utf-8"))
         if isinstance(loaded, dict):
-            return {key: loaded[key] for key in _ALLOWED_KEYS if key in loaded}
-    except (OSError, json.JSONDecodeError, TypeError):
+            return _preferences(loaded)
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError, TypeError):
         pass
     return {}
 
@@ -47,7 +58,7 @@ def load_desktop_settings(path: Optional[Path | str] = None) -> Dict[str, Any]:
 def save_desktop_settings(values: Dict[str, Any], path: Optional[Path | str] = None) -> Dict[str, Any]:
     """Atomically store the allowlisted, non-secret desktop preferences."""
     candidate = Path(path) if path else desktop_settings_path()
-    payload = {key: values[key] for key in _ALLOWED_KEYS if key in values}
+    payload = _preferences(values)
     candidate.parent.mkdir(parents=True, exist_ok=True)
     fd, temporary = tempfile.mkstemp(prefix=".zenthon_", suffix=".json", dir=str(candidate.parent))
     try:
