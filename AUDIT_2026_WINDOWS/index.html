@@ -1,0 +1,1327 @@
+
+<!doctype html>
+<html lang="az" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Suni İntellekt Platforması - Tamamilə Modullu Python Platforması">
+      
+      
+        <meta name="author" content="Mireyyub">
+      
+      
+        <link rel="canonical" href="https://mireyyub.github.io/zenthon/AUDIT_2026_WINDOWS/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>Leon AI Platform — Windows Masaüstü Denetimi - Zenthon AI System</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CFira+Code:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Fira Code"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/_mkdocstrings.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="deep-purple" data-md-color-accent="teal">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#leon-ai-platform-windows-masaustu-denetimi" class="md-skip">
+          Məzmuna keç
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Başlıq">
+    <a href=".." title="Zenthon AI System" class="md-header__button md-logo" aria-label="Zenthon AI System" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Zenthon AI System
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Leon AI Platform — Windows Masaüstü Denetimi
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+    
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Axtar" placeholder="Axtar" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Axtarmaq">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Sıfırla" aria-label="Sıfırla" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Axtarış işə salınır
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Mireyyub/zenthon" title="Repositoriyaya bax" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Mireyyub/zenthon
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Nişanlar" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href=".." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Ana Səhifə
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../installation/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Quraşdırma
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../quickstart/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  İstifadə Qısa Başlanğıc
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../architecture/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Arxitektura
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../PUBLIC_SURFACE/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Python API
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../DESKTOP/" class="md-tabs__link">
+          
+  
+  
+  Masaüstü
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../E2E/" class="md-tabs__link">
+          
+  
+  
+  Testlər
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+  
+
+<nav class="md-nav md-nav--primary md-nav--lifted md-nav--integrated" aria-label="Navigasiya" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="Zenthon AI System" class="md-nav__button md-logo" aria-label="Zenthon AI System" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Zenthon AI System
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Mireyyub/zenthon" title="Repositoriyaya bax" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Mireyyub/zenthon
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Ana Səhifə
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quraşdırma
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../quickstart/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    İstifadə Qısa Başlanğıc
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Arxitektura
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../PUBLIC_SURFACE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Python API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Masaüstü
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Masaüstü
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../DESKTOP/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Başlanğıc
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../DEPENDENCY_PROFILES/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Asılılıq profilləri
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../UI/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Veb interfeys
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../PACKAGING/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Windows paketi
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Testlər
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Testlər
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../E2E/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    İnteqrasiya yoxlaması
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../live-capability-validation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Canlı yoxlama
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="leon-ai-platform-windows-masaustu-denetimi">Leon AI Platform — Windows Masaüstü Denetimi<a class="headerlink" href="#leon-ai-platform-windows-masaustu-denetimi" title="Permanent link">&para;</a></h1>
+<p><strong>Tarih:</strong> 27 Ağustos 2026
+<strong>Kapsam:</strong> <code>Mireyyub/zenthon</code> ana dalı, commit <code>bc92165</code>
+<strong>Sonuç:</strong> Mevcut çalışma, korunmaya değer bir <strong>v0.7 bilişsel platform prototipidir</strong>. Tek bilişsel yol, güvenlik geçidi, bellek katmanları, GUI, API ve Windows paketleme var; ancak Windows öncelikli gerçek ürün standardına erişmek için çekirdek sağlamlaştırma, işlem dışı olay akışı, masaüstü ilk çalıştırma deneyimi ve paketleme doğrulamasına ihtiyaç vardır.</p>
+<blockquote>
+<p>Bu rapor yalnızca kaynak incelemesi ve çalıştırılan denetimlerden elde edilen kanıtları içerir. Bir bileşen mevcut olsa dahi, çalıştırılmadan veya testle korunmadan üretime hazır kabul edilmez.</p>
+</blockquote>
+<h2 id="denetim-ozeti">Denetim Özeti<a class="headerlink" href="#denetim-ozeti" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Alan</th>
+<th>Doğrulanan durum</th>
+<th style="text-align: right;">Ürün olgunluğu</th>
+<th>Öncelikli işlem</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Kaynak yapı</td>
+<td>Temel dalda 413 izlenen dosya; çalışma ağacında 232 üretim Python modülü ve 34 test dosyası</td>
+<td style="text-align: right;">Orta</td>
+<td>Kanonik ve legacy sınırlarını koru</td>
+</tr>
+<tr>
+<td>Başlatma</td>
+<td><code>run.py --desktop</code>, GUI ile local-only FastAPI bridge'i aynı yaşam döngüsünde başlatıyor</td>
+<td style="text-align: right;">Orta</td>
+<td>Windows GUI açılış/kapanış smoke testi ve ilk çalıştırma akışı ekle</td>
+</tr>
+<tr>
+<td>Bilişsel çekirdek</td>
+<td><code>BrainOrchestrator → ReasoningEngine</code> tek giriş yolunu kullanıyor</td>
+<td style="text-align: right;">Orta</td>
+<td>Bağımlılık enjeksiyonu, hata türleri ve operasyon telemetrisi ekle</td>
+</tr>
+<tr>
+<td>Reasoning</td>
+<td>Müfredat/fact/graph/bellek kanıtı, çatışma → <code>UNKNOWN</code>, iz kaydı mevcut</td>
+<td style="text-align: right;">Orta</td>
+<td>Daha geniş stratejiler ve yapılandırılmış kanıt kökeni ekle</td>
+</tr>
+<tr>
+<td>Bellek</td>
+<td>Çalışma, vektör, semantik ve isteğe bağlı episodik/uzun dönem katmanlar var</td>
+<td style="text-align: right;">Orta</td>
+<td>Kalıcı bellek için güven/evidence doğrulamasını varsayılan hale getir</td>
+</tr>
+<tr>
+<td>Araç güvenliği</td>
+<td>Allowlist, izin, path sandbox, redakte audit kaydı ve tipli risk/onay politikası var</td>
+<td style="text-align: right;">Orta</td>
+<td>Araç-başına giriş/çıkış şeması ve işlem-izole timeout uygula</td>
+</tr>
+<tr>
+<td>Olay sistemi</td>
+<td>Thread-safe event bus, atomik sınırlı kalıcı read model ve loopback salt-okunur feed var</td>
+<td style="text-align: right;">Orta</td>
+<td>GUI görev merkezi, retention telemetrisi ve Windows kapatma senaryosu ekle</td>
+</tr>
+<tr>
+<td>Windows GUI</td>
+<td>Tkinter Command Center; Think/Teach/Improve/Status, Operations, Local Setup, arka plan işçileri ve loopback API durum göstergesi var</td>
+<td style="text-align: right;">Orta</td>
+<td>Gerçek Windows görünüş/kapanış denetimi ve erişilebilirlik gözden geçirmesi ekle</td>
+</tr>
+<tr>
+<td>API</td>
+<td>Sağlık, reasoning, agent, öğretme, çoklu ortam, yapılandırılmış hata ve yerel event feed uçları var</td>
+<td style="text-align: right;">Orta</td>
+<td>Yerel token/izin modeli ile görev/agent/bellek salt-okunur yüzeylerini ekle</td>
+</tr>
+<tr>
+<td>Paketleme</td>
+<td>PyInstaller + NSIS scripti, kısayollar/kaldırıcı ve birleşik desktop giriş noktası var</td>
+<td style="text-align: right;">Kısmi</td>
+<td>İlk çalıştırma, Windows paket smoke testi ve Windows CI ekle</td>
+</tr>
+<tr>
+<td>Legacy ML</td>
+<td><code>models/</code>, <code>training/</code>, klasik inference ve web UI legacy olarak ayrılmış</td>
+<td style="text-align: right;">Bilinçli legacy</td>
+<td>Silmeden önce adaptör, taşıma planı ve test oluştur</td>
+</tr>
+</tbody>
+</table>
+<h2 id="calstrlan-dogrulamalar">Çalıştırılan Doğrulamalar<a class="headerlink" href="#calstrlan-dogrulamalar" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Denetim</th>
+<th>Sonuç</th>
+<th>Kanıt / not</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tüm Python kaynaklarının derlenmesi</td>
+<td><strong>Geçti</strong></td>
+<td>Başlangıçta <code>inference/explainers/shap_explainer.py</code> içinde geçersiz <code>\\n</code> karakteri bulundu ve düzeltildi. Ardından <code>compileall</code> temiz geçti.</td>
+</tr>
+<tr>
+<td>Proje yerel kurulumu</td>
+<td><strong>Geçti</strong></td>
+<td><code>python3 run.py --check</code>, proje içi <code>.venv</code> oluşturarak <code>requirements.txt</code> bağımlılıklarını kurdu.</td>
+</tr>
+<tr>
+<td>Çekirdek smoke akışı</td>
+<td><strong>Geçti / LLM kontrolü</strong></td>
+<td><code>run.py --check</code> ile başlatma, <code>ReasoningEngine</code> yolu, öğretme, kalıcılık ve checkpoint adımları başarılı oldu. Yerel LLM endpointi erişilemedi; uygulama kontrollü fallback ile <code>overall_ok: true</code> sonucu verdi.</td>
+</tr>
+<tr>
+<td>Tam Python test paketi</td>
+<td><strong>Geçti</strong></td>
+<td>İzole Python 3.12 ortamında <code>164 passed, 3 warnings in 5.30s</code>. İki uyarı bilinçli legacy ML importları, biri FastAPI test istemcisinin üçüncü taraf kaldırılma uyarısıdır.</td>
+</tr>
+<tr>
+<td>RAG Azerbaycan Türkçesi çekim geri çağırması</td>
+<td><strong>Geçti</strong></td>
+<td>Güvenli, en az dört karakterli iki yönlü kök/prefix eşleme eklendi; <code>meyvə</code> sorgusu <code>meyvədir</code> içeren bağlamı geri çağırıyor. Kısa terimler kapsam dışı tutularak yanlış pozitif riski sınırlandı.</td>
+</tr>
+<tr>
+<td>Görsel no-path hata sözleşmesi</td>
+<td><strong>Geçti</strong></td>
+<td>Bir dosya yolu olmadan görseli betimleme isteği artık açıkça desteklenmediğini bildiriyor; eksik girdiyi başarılı bir analiz gibi göstermiyor.</td>
+</tr>
+<tr>
+<td>Yerel event read model ve API</td>
+<td><strong>Geçti</strong></td>
+<td>Kalıcılık, sınırlandırma, cursor, diskten yeniden yükleme redaksiyonu, loopback reddi ve HTTP projection testleri başarılıdır; read model ham prompt, cevap veya reasoning saklamaz.</td>
+</tr>
+<tr>
+<td>Araç sözleşmesi ve API hata modeli</td>
+<td><strong>Geçti</strong></td>
+<td>18 odaklı testte araç risk/timeout/onay metadatası, onay reddi, audit argüman redaksiyonu ve API'nin yapılandırılmış güvenlik hatası doğrulandı.</td>
+</tr>
+<tr>
+<td>Birleşik desktop runtime</td>
+<td><strong>Geçti / GUI CHECK</strong></td>
+<td>Boş bir loopback portunda FastAPI hizmeti gerçekten açıldı, <code>GET /</code> yanıtı doğrulandı ve servis nizamlı dayandırıldı. Başsız Linux ortamında Tkinter pəncərəsi görünüş testi edilmedi; bu doğrulama Windows 11 cihazında ayrıca yapılacaktır.</td>
+</tr>
+<tr>
+<td>Geçici günlük dizini dayanıklılığı</td>
+<td><strong>Geçti</strong></td>
+<td>Testte silinen geçici günlüğe bağlı <code>FileHandler</code> bir sonraki yazımdan önce kaldırılıyor; bu sayede masaüstü runtime sonrasında kalan testler <code>FileNotFoundError</code> ile bozulmuyor.</td>
+</tr>
+<tr>
+<td>İlk çalıştırma profili</td>
+<td><strong>Geçti / GUI CHECK</strong></td>
+<td>Atomic yerel ayar kaydı, data konumu/model/event tercihi, dosya-sistemi kökü reddi, güvenli hardware önerisi ve nonlocal LLM endpointinin ilk-run ekranından hiç sorgulanmaması test edildi. GUI sihirbazı başsız ortamda görsel olarak doğrulanmadı.</td>
+</tr>
+<tr>
+<td>Paket giriş ve bridge smoke</td>
+<td><strong>Geçti (kaynak çalışma zamanı)</strong></td>
+<td>Paket girişinin <code>--smoke</code> ve <code>--bridge-smoke</code> kipleri, gerçek dinamik loopback portunda çalışan API ile test edildi. Windows EXE/NSIS artefaktı bu Linux ortamında üretilemez; Windows CI ve bağlı Windows 11 smoke kapısı eklendi.</td>
+</tr>
+<tr>
+<td>GitHub cognitive CI uyumluluğu</td>
+<td><strong>Düzeltildi / yeniden çalışması bekleniyor</strong></td>
+<td>Global pytest coverage parametreleri, hafif cognitive workflow'da <code>pytest-cov</code> kurulmadığı için testi toplamayı engelliyordu. Coverage, eklentiyi açıkça kuran CI job'una bırakıldı; local cognitive komutu 31 test ile geçti.</td>
+</tr>
+<tr>
+<td>Faz doğrulama betiği CI girişi</td>
+<td><strong>Düzeltildi</strong></td>
+<td><code>scripts/verify_phases_1_8.py</code> artık kendi proje kökünü doğrudan <code>python scripts/...</code> çağrısında modül yoluna ekliyor; local doğrudan çalıştırmada tüm sekiz kabul adımı geçti.</td>
+</tr>
+<tr>
+<td>Python 3.12 event-loop uyumluluğu</td>
+<td><strong>Geçti</strong></td>
+<td><code>ThinkingBrain</code> ve DAG sync adapterı artık yalnız aktif bir event loop varsa async event yayını oluşturuyor; uygulama kaynaklı <code>get_event_loop()</code> uyarıları ortadan kalktı.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="mimari-harita">Mimari Harita<a class="headerlink" href="#mimari-harita" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code>Windows GUI / CLI / FastAPI
+          │
+          ▼
+BrainOrchestrator
+          ▼
+ReasoningEngine
+          ▼
+Curriculum + Facts + Graph + Memory + opsiyonel LLM
+          ▼
+Planner + Agent Manager + Security Gate + Tool Registry
+          ▼
+Execution / Evaluation / Reflection / Learning
+          ▼
+data/leon/ (traces, plans, audit, memory, learning, checkpoints)
+</code></pre></div>
+<p>Bu yol, kullanıcı sorguları için tek reasoning girişini koruduğu için mimarinin en değerli tarafıdır. Yeni UI veya hizmetler bu yolu atlamamalı; sadece açık arayüzler ve olaylar yoluyla bağlanmalıdır.</p>
+<h2 id="bagmllk-ve-teknik-borc-haritas">Bağımlılık ve Teknik Borç Haritası<a class="headerlink" href="#bagmllk-ve-teknik-borc-haritas" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Risk</th>
+<th>Kanıt</th>
+<th>Etki</th>
+<th>Güvenli iyileştirme</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Çift bağımlılık kaynağı</td>
+<td>Poetry metadata ve pip requirement profilleri birlikte korunuyor</td>
+<td>Sürüm değişimlerinde paralel bakım gerekir</td>
+<td>Python 3.10–3.12 desteğini sabit tut; sürüm yükseltmelerinde <code>requirements-full.txt</code> ile Windows CI'yı çalıştır</td>
+</tr>
+<tr>
+<td>Ağır varsayılan yük</td>
+<td>Torch, OpenCV, SciPy gibi paketler legacy ML/vision için gerekli</td>
+<td>Düşük donanımda ilk açılış ve paket boyutu</td>
+<td><strong>Azaltıldı:</strong> default <code>requirements.txt</code> core'dur; ML/vision/full profil dosyaları opsiyoneldir. Windows release full profili bilinçli kullanır</td>
+</tr>
+<tr>
+<td>Olay sürekliliği sınırı</td>
+<td>Read model disk üzerinde yalnız son olayları saklar; tek süreçteki event bus anlıktır</td>
+<td>Uygulama kapanış/kurtarma telemetrisi ve ileri olay dağıtımı sınırlı</td>
+<td>GUI+API birleşik lifecycle, retention görünümü ve kapatma smoke testi</td>
+</tr>
+<tr>
+<td>Araç sözleşmesi kapsamı</td>
+<td>Risk, timeout, onay ve redaksiyon metadatası var; parametre doğrulaması geneldir</td>
+<td>Her araç için kesin giriş/çıkış şeması ve iptal garantisi yok</td>
+<td>Şema tabanlı tool request/result ve süreç-izole timeout adapteri</td>
+</tr>
+<tr>
+<td>Desktop görünüş doğrulaması</td>
+<td>Birleşik runtime API thread'i test edilmiş olsa da başsız ortamda Tkinter pəncərəsi denetlenemiyor</td>
+<td>Windows görünüş, odak ve kapanış davranışı belirsiz kalır</td>
+<td>Bağlı Windows 11 cihazında <code>run.py --desktop</code> açılış/kapanış ve bridge sağlık smoke testi</td>
+</tr>
+<tr>
+<td>Windows dağıtım doğrulaması</td>
+<td>Paket scripti mevcut, Windows CI ve paket smoke yok</td>
+<td>Kullanıcı cihazında kurulum riski</td>
+<td>Windows GitHub Actions, installer dosya denetimi, ilk-run hatalarının loglanması</td>
+</tr>
+</tbody>
+</table>
+<h2 id="eksik-yetenek-haritas">Eksik Yetenek Haritası<a class="headerlink" href="#eksik-yetenek-haritas" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Talep</th>
+<th>Mevcut karşılık</th>
+<th>Dürüst durum</th>
+<th>İlk ürün dilimi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Donanım algılama</td>
+<td>Başlatma logunda CPU/RAM/CUDA özeti</td>
+<td>GUI akışı yok</td>
+<td>Donanım profili ve düşük/balanslı/performans önerisi</td>
+</tr>
+<tr>
+<td>Model yöneticisi</td>
+<td>Ollama client/manager ve fallback</td>
+<td>GUI'den kurulum/etkinleştirme yok</td>
+<td>Model sağlık kartı, endpoint doğrulama, güvenli seçici</td>
+</tr>
+<tr>
+<td>Kalıcı görevler</td>
+<td>Planner ve traces</td>
+<td>Görev merkezinde yaşam döngüsü yok</td>
+<td>Salt-okunur görev ve olay paneli</td>
+</tr>
+<tr>
+<td>Görsel/3D ortam</td>
+<td>Omniverse adapterı ve legacy alanlar</td>
+<td>Ürün-grade 3D ortam yok</td>
+<td>Önce 2D cognitive graph; 3D yalnız gerçek state adapteriyle</td>
+</tr>
+<tr>
+<td>Çoklu ortam</td>
+<td>API araçları ve opsiyonel modüller</td>
+<td>Donanım/model bağımlı; tümü doğrulanmış değil</td>
+<td>Dosya kabul sözleşmesi, destek durumu ve failure fallback</td>
+</tr>
+<tr>
+<td>Gizlilik yüzeyi</td>
+<td>Sandbox, allowlist, audit log</td>
+<td>Kullanıcıya anlaşılır görünürlük sınırlı</td>
+<td>Saklanan veri, model, tool ve izin paneli</td>
+</tr>
+<tr>
+<td>İlk çalıştırma</td>
+<td>NSIS kurulum ve kısayollar</td>
+<td>Wizard yok</td>
+<td>Donanım → model → depolama → izin adımları</td>
+</tr>
+</tbody>
+</table>
+<h2 id="onceliklendirilmis-yol-haritas">Önceliklendirilmiş Yol Haritası<a class="headerlink" href="#onceliklendirilmis-yol-haritas" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">Sıra</th>
+<th>Aşama</th>
+<th>Tamamlanma kriteri</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1</td>
+<td>Core hardening</td>
+<td>Tipli yapılandırma, yapılandırılmış hata, kalıcı sınırlandırılmış olay deposu, güvenlik politikası ve testleri</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td>Cognitive reliability</td>
+<td>Kanıt kökeni, confidence/unknown kuralları ve bellek terfi doğrulaması</td>
+</tr>
+<tr>
+<td style="text-align: right;">3</td>
+<td>Desktop runtime</td>
+<td><strong>Tamamlandı (Linux runtime)</strong>: tek komutla GUI + loopback API, sağlık, log ve cleanup sözleşmesi. Windows GUI smoke doğrulaması sonraki release kapısıdır.</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td>First-run experience</td>
+<td><strong>Tamamlandı (kaynak runtime)</strong>: gerçek CPU/RAM/CUDA tespiti, loopback-only model sağlık denetimi, data/izin profili ve wizard. Windows görsel smoke kapısı açıktır.</td>
+</tr>
+<tr>
+<td style="text-align: right;">5</td>
+<td>Windows release quality</td>
+<td><strong>Kısmen tamamlandı:</strong> PyInstaller/NSIS girişi, seçilebilir autostart, per-user data dizini, GUI-free paket smoke kipleri ve Windows CI. Gerçek EXE/installer testi ile imza/allowlist belgeleri hâlâ gereklidir.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="denetim-karar">Denetim Kararı<a class="headerlink" href="#denetim-karar" title="Permanent link">&para;</a></h2>
+<p>Leon'un mevcut kaynaklarını yeniden yazmadan korumak doğrudur. İlk uygulama dilimi, görünür fakat sahte bir 3D katman yerine <strong>kalıcı olay/izleme temelini</strong>, <strong>birleşik Windows başlatıcısını</strong>, <strong>güvenli configuration ve model durumunu</strong> güçlendirmelidir. Bu temel, modern Command Center'ın gerçek zamanlı ama güvenli bilgi kaynağı olacaktır.</p>
+<h2 id="kapans-durumu-ve-ack-borclar">Kapanış Durumu ve Açık Borçlar<a class="headerlink" href="#kapans-durumu-ve-ack-borclar" title="Permanent link">&para;</a></h2>
+<p>Çekirdek denetim aşaması, mevcut Linux doğrulama ortamında geçmiştir: tüm toplanan testler başarılıdır ve yerel LLM erişilemediğinde deterministik fallback korunmaktadır. Bu sonuç, Windows kurulumu, GPU/vision modeli ya da paketlenmiş GUI'nin hedef bilgisayarda doğrulandığı anlamına gelmez. Bu ayrı doğrulamalar, ürünleştirme aşamasında gerçek Windows 11 cihazında yapılmalıdır.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">Öncelik</th>
+<th>Açık borç</th>
+<th>Sahip olunan koruma</th>
+<th>Sonraki doğrulama</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">P1</td>
+<td>GUI görev merkezi için kalıcı, sınırlı olay akışı</td>
+<td>Redakte edilmiş atomik event read model, cursor ve loopback API testleri</td>
+<td>GUI'de event/task görünümü, retention sayaçları ve uygulama kapanış testi</td>
+</tr>
+<tr>
+<td style="text-align: right;">P1</td>
+<td>Gerçek Windows GUI/bridge smoke testi</td>
+<td>Başsız ortamda loopback API açılış/kapanış testi ve CLI sözleşme testi geçti</td>
+<td>Bağlı Windows 11 cihazında <code>run.py --desktop</code>, GUI görünüşü, bridge sağlık ve kapanış doğrulaması</td>
+</tr>
+<tr>
+<td style="text-align: right;">P0</td>
+<td>Windows paketli çalışma zamanı smoke testi</td>
+<td>PyInstaller/NSIS betikleri mevcut</td>
+<td>Temiz Windows 11 cihazında kurulum, açılış, kaldırma ve log doğrulaması</td>
+</tr>
+<tr>
+<td style="text-align: right;">P1</td>
+<td>Windows first-run görünüş testi</td>
+<td>Kaynak runtime'da hardware/model/storage/consent wizard ve Local Setup paneli mevcut</td>
+<td>Bağlı Windows 11 cihazında wizard akışı, veri dizini seçimi ve <code>--desktop</code> görünüş/kapanış doğrulaması</td>
+</tr>
+<tr>
+<td style="text-align: right;">P1</td>
+<td>Windows EXE ve kurulum smoke testi</td>
+<td>PyInstaller/NSIS scripti, packaged <code>--smoke</code>/<code>--bridge-smoke</code> kipleri ve artifact CI kapısı mevcut</td>
+<td>Windows 11'de EXE, installer, uninstall ve optional autostart testini çalıştır; gerektiğinde Microsoft SmartScreen/kurum allowlist'i için imzalama planla</td>
+</tr>
+<tr>
+<td style="text-align: right;">P1</td>
+<td>Bağımlılık profili kabul testi</td>
+<td>Core/ML/Vision/Full gereksinim dosyaları ve command-line profil seçimi var</td>
+<td>Temiz Windows makinede core ve full kurulum süresi/boyutu/başlatma ölçümü</td>
+</tr>
+<tr>
+<td style="text-align: right;">P1</td>
+<td>Bağımlılık katmanlandırması</td>
+<td>Mevcut runtime çalışıyor</td>
+<td>Çekirdek, vision ve geliştirme extras ayrımı ile düşük donanım kurulum testi</td>
+</tr>
+<tr>
+<td style="text-align: right;">P2</td>
+<td>Test istemcisi kaldırılma uyarısı</td>
+<td>Uygulama kaynaklı Pillow ve asyncio uyarıları kaldırıldı; testler başarılı</td>
+<td>FastAPI/Starlette ekosistemi güncel bir test istemcisi önerdiğinde sürüm uyumluluk denetimi</td>
+</tr>
+</tbody>
+</table>
+
+
+
+
+
+
+
+  
+    
+  
+  
+
+
+  <aside class="md-source-file">
+    
+      
+  <span class="md-source-file__fact">
+    <span class="md-icon" title="Son yeniləmə">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
+    </span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="27 avqust 2026 06:35:56 UTC">27 avqust 2026</span>
+  </span>
+
+    
+    
+    
+    
+  </aside>
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Yuxarıya qayıt
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      &copy; 2024 <a href="https://github.com/Mireyyub" target="_blank" rel="noopener">Mireyyub</a>
+
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/Mireyyub/zenthon" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://www.linkedin.com/in/mireyyub" target="_blank" rel="noopener" title="www.linkedin.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3M135.4 416H69V202.2h66.5V416zM102.2 96a38.5 38.5 0 1 1 0 77 38.5 38.5 0 1 1 0-77m282.1 320h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9z"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tabs", "navigation.sections", "navigation.top", "toc.integrate", "search.suggest", "search.highlight"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "M\u00fcbadil\u0259 buferin\u0259 kopyalan\u0131b", "clipboard.copy": "M\u00fcbadil\u0259 buferin\u0259 kopyala", "search.result.more.one": "Bu s\u0259hif\u0259d\u0259 daha 1 d\u0259n\u0259", "search.result.more.other": "Bu s\u0259hif\u0259d\u0259 daha # d\u0259n\u0259", "search.result.none": "Uy\u011fun s\u0259n\u0259dl\u0259r yoxdur", "search.result.one": "1 d\u0259n\u0259 uy\u011fun n\u0259tic\u0259 var", "search.result.other": "# d\u0259n\u0259 uy\u011fun n\u0259tic\u0259 var", "search.result.placeholder": "Axtarma\u011fa ba\u015flamaq \u00fc\u00e7\u00fcn yaz\u0131n", "search.result.term.missing": "Tap\u0131lmad\u0131", "select.version": "Versiyan\u0131 se\u00e7"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+    
+  </body>
+</html>

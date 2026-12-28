@@ -1,0 +1,2582 @@
+
+<!doctype html>
+<html lang="az" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Suni İntellekt Platforması - Tamamilə Modullu Python Platforması">
+      
+      
+        <meta name="author" content="Mireyyub">
+      
+      
+        <link rel="canonical" href="https://mireyyub.github.io/zenthon/architecture/">
+      
+      
+        <link rel="prev" href="../quickstart/">
+      
+      
+        <link rel="next" href="../PUBLIC_SURFACE/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>Arxitektura - Zenthon AI System</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CFira+Code:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Fira Code"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/_mkdocstrings.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="deep-purple" data-md-color-accent="teal">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#ai-system-architecture" class="md-skip">
+          Məzmuna keç
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Başlıq">
+    <a href=".." title="Zenthon AI System" class="md-header__button md-logo" aria-label="Zenthon AI System" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Zenthon AI System
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Arxitektura
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+    
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Axtar" placeholder="Axtar" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Axtarmaq">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Sıfırla" aria-label="Sıfırla" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Axtarış işə salınır
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Mireyyub/zenthon" title="Repositoriyaya bax" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Mireyyub/zenthon
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Nişanlar" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href=".." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Ana Səhifə
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../installation/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Quraşdırma
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../quickstart/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  İstifadə Qısa Başlanğıc
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    <li class="md-tabs__item md-tabs__item--active">
+      <a href="./" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Arxitektura
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../PUBLIC_SURFACE/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Python API
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../DESKTOP/" class="md-tabs__link">
+          
+  
+  
+  Masaüstü
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../E2E/" class="md-tabs__link">
+          
+  
+  
+  Testlər
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+  
+
+<nav class="md-nav md-nav--primary md-nav--lifted md-nav--integrated" aria-label="Navigasiya" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="Zenthon AI System" class="md-nav__button md-logo" aria-label="Zenthon AI System" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Zenthon AI System
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Mireyyub/zenthon" title="Repositoriyaya bax" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Mireyyub/zenthon
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Ana Səhifə
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quraşdırma
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../quickstart/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    İstifadə Qısa Başlanğıc
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Arxitektura
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Arxitektura
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Mündəricat">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Mündəricat
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#table-of-contents" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        📌 Table of Contents
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#overview" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        📌 Overview
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#system-architecture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🏗️ System Architecture
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-module" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🔧 Core Module
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="🔧 Core Module">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#configpy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        config.py
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#loggerpy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        logger.py
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#kernelpy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        kernel.py
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#data-module" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        📊 Data Module
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="📊 Data Module">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#preprocessing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        preprocessing/
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="preprocessing/">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#cleanpy-datacleaner" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        clean.py - DataCleaner
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#normalizepy-datanormalizer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        normalize.py - DataNormalizer
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#augmentpy-data-augmentation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        augment.py - Data Augmentation
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#storage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        storage/
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="storage/">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#databasepy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        database.py
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#models-module" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🤖 Models Module
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="🤖 Models Module">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#machine-learning-models-ml" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Machine Learning Models (ml/)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Machine Learning Models (ml/)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#supervised-learning-supervised" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Supervised Learning (supervised/)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Supervised Learning (supervised/)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#linear_regressionpy-linearregression" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        linear_regression.py - LinearRegression
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#random_forestpy-randomforest" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        random_forest.py - RandomForest
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#unsupervised-learning-unsupervised" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Unsupervised Learning (unsupervised/)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Unsupervised Learning (unsupervised/)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#kmeanspy-kmeans" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        kmeans.py - KMeans
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#deep-learning-models-dl" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Deep Learning Models (dl/)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Deep Learning Models (dl/)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#neural-networks-nn" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Neural Networks (nn/)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Neural Networks (nn/)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#simple_nnpy-simplenn-mlp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        simple_nn.py - SimpleNN, MLP
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#convolutional-neural-networks-cnn" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Convolutional Neural Networks (cnn/)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Convolutional Neural Networks (cnn/)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#simple_cnnpy-simplecnn" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        simple_cnn.py - SimpleCNN
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#recurrent-neural-networks-rnn" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Recurrent Neural Networks (rnn/)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Recurrent Neural Networks (rnn/)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#simple_rnnpy-simplernn-seq2seqrnn" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        simple_rnn.py - SimpleRNN, Seq2SeqRNN
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#transformer-models-transformer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Transformer Models (transformer/)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Transformer Models (transformer/)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#simple_transformerpy-simpletransformer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        simple_transformer.py - SimpleTransformer
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#training-module" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🎓 Training Module
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="🎓 Training Module">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#trainers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        trainers/
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="trainers/">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#supervised_trainerpy-supervisedtrainer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        supervised_trainer.py - SupervisedTrainer
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#optimizers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        optimizers/
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="optimizers/">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#custom_optimizerspy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        custom_optimizers.py
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#loss_functions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        loss_functions/
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="loss_functions/">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#custom_lossespy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        custom_losses.py
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#metrics" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        metrics/
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="metrics/">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#classification_metricspy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        classification_metrics.py
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#inference-module" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🔮 Inference Module
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="🔮 Inference Module">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#predictors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        predictors/
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="predictors/">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#model_predictorpy-modelpredictor-imagepredictor-textpredictor" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        model_predictor.py - ModelPredictor, ImagePredictor, TextPredictor
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#explainers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        explainers/
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="explainers/">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#lime_explainerpy-limeexplainer-limeimageexplainer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        lime_explainer.py - LIMEExplainer, LIMEImageExplainer
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#shap_explainerpy-kernelshap-deepshap" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        shap_explainer.py - KernelSHAP, DeepSHAP
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#api" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        api/
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="api/">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#fastapi_apppy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        fastapi_app.py
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#interfaces-module" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🖥️ Interfaces Module
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="🖥️ Interfaces Module">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#cli-command-line-interface" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        cli/ - Command Line Interface
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="cli/ - Command Line Interface">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#main_clipy-clicontroller" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        main_cli.py - CLIController
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#gui-graphical-user-interface" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        gui/ - Graphical User Interface
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="gui/ - Graphical User Interface">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#main_guipy-aiapp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        main_gui.py - AIApp
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#web-web-interface" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        web/ - Web Interface
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="web/ - Web Interface">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#web_interfacepy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        web_interface.py
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#utils-module" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🛠️ Utils Module
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="🛠️ Utils Module">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#math" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        math/
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="math/">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#linear_algebrapy-linearalgebrautils" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        linear_algebra.py - LinearAlgebraUtils
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#statisticspy-statisticsutils" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        statistics.py - StatisticsUtils
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#visualization" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        visualization/
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="visualization/">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#plottingpy-plotter" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        plotting.py - Plotter
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#helpers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        helpers/
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="helpers/">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#file_utilspy-fileutils" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        file_utils.py - FileUtils
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tests-module" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🧪 Tests Module
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="🧪 Tests Module">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#unit-unit-tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        unit/ - Unit Tests
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#integration-integration-tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        integration/ - Integration Tests
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#performance-performance-tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        performance/ - Performance Tests
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#dependencies" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        📦 Dependencies
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="📦 Dependencies">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#core-dependencies" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Core Dependencies
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#optional-dependencies" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Optional Dependencies
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#development-dependencies" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Development Dependencies
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        📝 Summary
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../PUBLIC_SURFACE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Python API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Masaüstü
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Masaüstü
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../DESKTOP/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Başlanğıc
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../DEPENDENCY_PROFILES/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Asılılıq profilləri
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../UI/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Veb interfeys
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../PACKAGING/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Windows paketi
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Testlər
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Testlər
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../E2E/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    İnteqrasiya yoxlaması
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../live-capability-validation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Canlı yoxlama
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="ai-system-architecture">AI System Architecture<a class="headerlink" href="#ai-system-architecture" title="Permanent link">&para;</a></h1>
+<p>This document describes the architecture of the <strong>AI System</strong> - a comprehensive platform for building, training, evaluating, and deploying machine learning and deep learning models.</p>
+<hr />
+<h2 id="table-of-contents">📌 Table of Contents<a class="headerlink" href="#table-of-contents" title="Permanent link">&para;</a></h2>
+<ol>
+<li><a href="#overview">Overview</a></li>
+<li><a href="#system-architecture">System Architecture</a></li>
+<li><a href="#core-module">Core Module</a></li>
+<li><a href="#data-module">Data Module</a></li>
+<li><a href="#models-module">Models Module</a></li>
+<li><a href="#training-module">Training Module</a></li>
+<li><a href="#inference-module">Inference Module</a></li>
+<li><a href="#interfaces-module">Interfaces Module</a></li>
+<li><a href="#utils-module">Utils Module</a></li>
+<li><a href="#tests-module">Tests Module</a></li>
+<li><a href="#dependencies">Dependencies</a></li>
+</ol>
+<hr />
+<h2 id="overview">📌 Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
+<p>The <strong>AI System</strong> is designed as a modular, extensible platform for machine learning and deep learning workflows. It provides:</p>
+<ul>
+<li><strong>Modular Design</strong>: Each component (data preprocessing, model training, inference) is separated into its own module.</li>
+<li><strong>Extensibility</strong>: Easy to add new models, preprocessing steps, or training algorithms.</li>
+<li><strong>Multiple Interfaces</strong>: CLI, GUI, and REST API for interacting with the system.</li>
+<li><strong>Comprehensive Testing</strong>: Unit, integration, and performance tests.</li>
+<li><strong>Documentation</strong>: Complete documentation for all components.</li>
+</ul>
+<hr />
+<h2 id="system-architecture">🏗️ System Architecture<a class="headerlink" href="#system-architecture" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code>AI_System/
+│
+├── core/                          # Core system components
+│   ├── config.py                 # Configuration management
+│   ├── logger.py                 # Logging utilities
+│   └── kernel.py                 # System resource management
+│
+├── data/                          # Data handling components
+│   ├── datasets/                 # Dataset storage
+│   ├── preprocessing/             # Data preprocessing
+│   │   ├── clean.py              # Data cleaning (missing values, duplicates, outliers)
+│   │   ├── normalize.py          # Data normalization (min-max, z-score, robust, L2)
+│   │   └── augment.py            # Data augmentation (images, text)
+│   └── storage/                  # Data storage
+│       └── database.py           # Database operations (SQLite, CSV)
+│
+├── models/                       # Machine learning and deep learning models
+│   ├── ml/                       # Machine learning models
+│   │   ├── supervised/           # Supervised learning
+│   │   │   ├── linear_regression.py
+│   │   │   └── random_forest.py
+│   │   ├── unsupervised/         # Unsupervised learning
+│   │   │   └── kmeans.py
+│   │   └── reinforcement/        # Reinforcement learning
+│   │
+│   └── dl/                       # Deep learning models
+│       ├── nn/                   # Neural networks
+│       │   └── simple_nn.py       # Simple feedforward networks
+│       ├── cnn/                  # Convolutional neural networks
+│       │   └── simple_cnn.py      # Simple CNN for images
+│       ├── rnn/                  # Recurrent neural networks
+│       │   └── simple_rnn.py      # Simple RNN, LSTM, GRU
+│       └── transformer/          # Transformer models
+│           └── simple_transformer.py
+│
+├── training/                     # Training components
+│   ├── trainers/                 # Model trainers
+│   │   └── supervised_trainer.py # Supervised learning trainer
+│   ├── optimizers/               # Optimization algorithms
+│   │   └── custom_optimizers.py # AdamW, SGDW, RAdam
+│   ├── loss_functions/          # Loss functions
+│   │   └── custom_losses.py      # Focal Loss, Contrastive Loss, etc.
+│   └── metrics/                 # Evaluation metrics
+│       └── classification_metrics.py
+│
+├── inference/                    # Inference components
+│   ├── predictors/               # Prediction utilities
+│   │   └── model_predictor.py    # Universal predictor
+│   ├── explainers/               # Explainable AI
+│   │   ├── lime_explainer.py     # LIME explainer
+│   │   └── shap_explainer.py     # SHAP explainer
+│   └── api/                      # API interfaces
+│       └── fastapi_app.py        # FastAPI REST API
+│
+├── interfaces/                   # User interfaces
+│   ├── cli/                      # Command-line interface
+│   │   └── main_cli.py           # Main CLI application
+│   ├── gui/                      # Graphical user interface
+│   │   └── main_gui.py           # Tkinter GUI application
+│   └── web/                      # Web interface
+│       └── web_interface.py      # Flask web application
+│
+├── utils/                        # Utility functions
+│   ├── math/                     # Mathematical utilities
+│   │   ├── linear_algebra.py    # Linear algebra operations
+│   │   └── statistics.py        # Statistical functions
+│   ├── visualization/             # Data visualization
+│   │   └── plotting.py           # Plotting utilities (Matplotlib, Seaborn)
+│   └── helpers/                 # Helper functions
+│       └── file_utils.py         # File operations
+│
+├── tests/                        # Test suite
+│   ├── unit/                     # Unit tests
+│   │   ├── test_core.py         # Core module tests
+│   │   ├── test_data.py         # Data module tests
+│   │   └── test_models.py       # Models module tests
+│   ├── integration/              # Integration tests
+│   │   └── test_training_pipeline.py
+│   └── performance/              # Performance tests
+│       └── test_model_performance.py
+│
+├── docs/                         # Documentation
+│   ├── architecture.md           # Architecture documentation
+│   ├── api_reference.md          # API reference
+│   └── tutorials/                # Tutorials and examples
+│
+└── README.md                     # Main documentation
+</code></pre></div>
+<hr />
+<h2 id="core-module">🔧 Core Module<a class="headerlink" href="#core-module" title="Permanent link">&para;</a></h2>
+<p>The <strong>Core Module</strong> provides the foundation for the AI System:</p>
+<h3 id="configpy"><code>config.py</code><a class="headerlink" href="#configpy" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Purpose</strong>: Manages system-wide configuration</li>
+<li><strong>Key Classes</strong>:</li>
+<li><code>PathConfig</code>: Manages file and directory paths</li>
+<li><code>ModelConfig</code>: Configuration for machine learning models</li>
+<li><code>TrainingConfig</code>: Configuration for training processes</li>
+<li><code>SystemConfig</code>: Main system configuration</li>
+<li><strong>Features</strong>:</li>
+<li>Default configurations for common use cases</li>
+<li>Support for loading/saving configurations from files</li>
+<li>Environment variable support</li>
+</ul>
+<h3 id="loggerpy"><code>logger.py</code><a class="headerlink" href="#loggerpy" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Purpose</strong>: Provides logging utilities for tracking system operations</li>
+<li><strong>Key Classes</strong>:</li>
+<li><code>AILogger</code>: Custom logger with file and console output</li>
+<li><strong>Features</strong>:</li>
+<li>Multiple log levels (DEBUG, INFO, WARNING, ERROR, CRITICAL)</li>
+<li>Automatic log file creation with timestamps</li>
+<li>Metrics logging for tracking training progress</li>
+</ul>
+<h3 id="kernelpy"><code>kernel.py</code><a class="headerlink" href="#kernelpy" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Purpose</strong>: Manages system resources and environment</li>
+<li><strong>Key Classes</strong>:</li>
+<li><code>SystemKernel</code>: System resource manager</li>
+<li><strong>Features</strong>:</li>
+<li>System information collection (CPU, memory, GPU)</li>
+<li>Resource monitoring</li>
+<li>Device management (CPU/GPU selection)</li>
+<li>Dependency checking</li>
+</ul>
+<hr />
+<h2 id="data-module">📊 Data Module<a class="headerlink" href="#data-module" title="Permanent link">&para;</a></h2>
+<p>The <strong>Data Module</strong> handles all aspects of data management:</p>
+<h3 id="preprocessing"><code>preprocessing/</code><a class="headerlink" href="#preprocessing" title="Permanent link">&para;</a></h3>
+<h4 id="cleanpy-datacleaner"><code>clean.py</code> - DataCleaner<a class="headerlink" href="#cleanpy-datacleaner" title="Permanent link">&para;</a></h4>
+<ul>
+<li><strong>Purpose</strong>: Handles missing values, duplicates, and outliers</li>
+<li><strong>Methods</strong>:</li>
+<li><code>handle_missing_values()</code>: Drop, fill, or interpolate missing values</li>
+<li><code>remove_duplicates()</code>: Remove duplicate rows</li>
+<li><code>handle_outliers()</code>: Handle outliers using z-score or IQR</li>
+<li><strong>Supported Data Types</strong>: NumPy arrays, Pandas DataFrames</li>
+</ul>
+<h4 id="normalizepy-datanormalizer"><code>normalize.py</code> - DataNormalizer<a class="headerlink" href="#normalizepy-datanormalizer" title="Permanent link">&para;</a></h4>
+<ul>
+<li><strong>Purpose</strong>: Provides various normalization techniques</li>
+<li><strong>Methods</strong>:</li>
+<li><code>min_max_normalize()</code>: Min-max scaling to a specified range</li>
+<li><code>z_score_normalize()</code>: Standardization (mean=0, std=1)</li>
+<li><code>robust_normalize()</code>: Robust scaling using median and IQR</li>
+<li><code>l2_normalize()</code>: L2 normalization (unit norm)</li>
+<li><strong>Supported Data Types</strong>: NumPy arrays, Pandas DataFrames</li>
+</ul>
+<h4 id="augmentpy-data-augmentation"><code>augment.py</code> - Data Augmentation<a class="headerlink" href="#augmentpy-data-augmentation" title="Permanent link">&para;</a></h4>
+<ul>
+<li><strong>Purpose</strong>: Provides data augmentation for images and text</li>
+<li><strong>Classes</strong>:</li>
+<li><code>ImageAugmenter</code>: Image augmentation (rotation, flip, resize, noise, crop)</li>
+<li><code>TextAugmenter</code>: Text augmentation (synonym replacement, random deletion, swap, insertion)</li>
+<li><strong>Features</strong>:</li>
+<li>Random augmentation combinations</li>
+<li>Support for PIL Images and NumPy arrays</li>
+</ul>
+<h3 id="storage"><code>storage/</code><a class="headerlink" href="#storage" title="Permanent link">&para;</a></h3>
+<h4 id="databasepy"><code>database.py</code><a class="headerlink" href="#databasepy" title="Permanent link">&para;</a></h4>
+<ul>
+<li><strong>Purpose</strong>: Database operations for data persistence</li>
+<li><strong>Classes</strong>:</li>
+<li><code>SQLiteDatabase</code>: SQLite database handler</li>
+<li><code>CSVStorage</code>: CSV file storage handler</li>
+<li><strong>Features</strong>:</li>
+<li>Table creation and management</li>
+<li>CRUD operations (Create, Read, Update, Delete)</li>
+<li>CSV file read/write operations</li>
+<li>Context manager support for automatic connection handling</li>
+</ul>
+<hr />
+<h2 id="models-module">🤖 Models Module<a class="headerlink" href="#models-module" title="Permanent link">&para;</a></h2>
+<p>The <strong>Models Module</strong> contains machine learning and deep learning models:</p>
+<h3 id="machine-learning-models-ml">Machine Learning Models (<code>ml/</code>)<a class="headerlink" href="#machine-learning-models-ml" title="Permanent link">&para;</a></h3>
+<h4 id="supervised-learning-supervised">Supervised Learning (<code>supervised/</code>)<a class="headerlink" href="#supervised-learning-supervised" title="Permanent link">&para;</a></h4>
+<h5 id="linear_regressionpy-linearregression"><code>linear_regression.py</code> - LinearRegression<a class="headerlink" href="#linear_regressionpy-linearregression" title="Permanent link">&para;</a></h5>
+<ul>
+<li><strong>Purpose</strong>: Linear regression using ordinary least squares</li>
+<li><strong>Features</strong>:</li>
+<li>Normal equation (closed-form solution)</li>
+<li>Gradient descent optimization</li>
+<li>R-squared score calculation</li>
+<li>Support for intercept (bias) term</li>
+</ul>
+<h5 id="random_forestpy-randomforest"><code>random_forest.py</code> - RandomForest<a class="headerlink" href="#random_forestpy-randomforest" title="Permanent link">&para;</a></h5>
+<ul>
+<li><strong>Purpose</strong>: Random Forest classifier</li>
+<li><strong>Features</strong>:</li>
+<li>Bootstrap sampling</li>
+<li>Multiple decision trees</li>
+<li>Majority voting for classification</li>
+<li>Feature importance calculation</li>
+</ul>
+<h4 id="unsupervised-learning-unsupervised">Unsupervised Learning (<code>unsupervised/</code>)<a class="headerlink" href="#unsupervised-learning-unsupervised" title="Permanent link">&para;</a></h4>
+<h5 id="kmeanspy-kmeans"><code>kmeans.py</code> - KMeans<a class="headerlink" href="#kmeanspy-kmeans" title="Permanent link">&para;</a></h5>
+<ul>
+<li><strong>Purpose</strong>: K-Means clustering algorithm</li>
+<li><strong>Features</strong>:</li>
+<li>K-means++ initialization</li>
+<li>Euclidean distance metric</li>
+<li>Inertia calculation</li>
+<li>Cluster assignment</li>
+</ul>
+<h3 id="deep-learning-models-dl">Deep Learning Models (<code>dl/</code>)<a class="headerlink" href="#deep-learning-models-dl" title="Permanent link">&para;</a></h3>
+<h4 id="neural-networks-nn">Neural Networks (<code>nn/</code>)<a class="headerlink" href="#neural-networks-nn" title="Permanent link">&para;</a></h4>
+<h5 id="simple_nnpy-simplenn-mlp"><code>simple_nn.py</code> - SimpleNN, MLP<a class="headerlink" href="#simple_nnpy-simplenn-mlp" title="Permanent link">&para;</a></h5>
+<ul>
+<li><strong>Purpose</strong>: Feedforward neural networks</li>
+<li><strong>Classes</strong>:</li>
+<li><code>SimpleNN</code>: Basic feedforward network</li>
+<li><code>MLP</code>: Multi-layer perceptron</li>
+<li><code>SimpleNNFactory</code>: Factory for creating pre-configured networks</li>
+<li><strong>Features</strong>:</li>
+<li>Configurable architecture (input, hidden, output layers)</li>
+<li>Multiple activation functions (ReLU, Sigmoid, Tanh, Leaky ReLU)</li>
+<li>Dropout for regularization</li>
+<li>Batch normalization</li>
+<li>Weight initialization (Xavier, He)</li>
+</ul>
+<h4 id="convolutional-neural-networks-cnn">Convolutional Neural Networks (<code>cnn/</code>)<a class="headerlink" href="#convolutional-neural-networks-cnn" title="Permanent link">&para;</a></h4>
+<h5 id="simple_cnnpy-simplecnn"><code>simple_cnn.py</code> - SimpleCNN<a class="headerlink" href="#simple_cnnpy-simplecnn" title="Permanent link">&para;</a></h5>
+<ul>
+<li><strong>Purpose</strong>: CNN for image classification</li>
+<li><strong>Classes</strong>:</li>
+<li><code>SimpleCNN</code>: Basic CNN architecture</li>
+<li><code>CNNFactory</code>: Factory for common CNN configurations</li>
+<li><strong>Features</strong>:</li>
+<li>Configurable convolutional layers</li>
+<li>Max pooling</li>
+<li>Fully connected layers</li>
+<li>Dropout</li>
+<li>Pre-configured architectures for MNIST, CIFAR-10</li>
+</ul>
+<h4 id="recurrent-neural-networks-rnn">Recurrent Neural Networks (<code>rnn/</code>)<a class="headerlink" href="#recurrent-neural-networks-rnn" title="Permanent link">&para;</a></h4>
+<h5 id="simple_rnnpy-simplernn-seq2seqrnn"><code>simple_rnn.py</code> - SimpleRNN, Seq2SeqRNN<a class="headerlink" href="#simple_rnnpy-simplernn-seq2seqrnn" title="Permanent link">&para;</a></h5>
+<ul>
+<li><strong>Purpose</strong>: RNN for sequence processing</li>
+<li><strong>Classes</strong>:</li>
+<li><code>SimpleRNN</code>: Basic RNN, LSTM, or GRU</li>
+<li><code>Seq2SeqRNN</code>: Sequence-to-sequence model with attention</li>
+<li><code>RNNFactory</code>: Factory for common RNN configurations</li>
+<li><strong>Features</strong>:</li>
+<li>Support for RNN, LSTM, GRU</li>
+<li>Bidirectional RNNs</li>
+<li>Attention mechanism (basic implementation)</li>
+<li>Pre-configured for text classification and time series prediction</li>
+</ul>
+<h4 id="transformer-models-transformer">Transformer Models (<code>transformer/</code>)<a class="headerlink" href="#transformer-models-transformer" title="Permanent link">&para;</a></h4>
+<h5 id="simple_transformerpy-simpletransformer"><code>simple_transformer.py</code> - SimpleTransformer<a class="headerlink" href="#simple_transformerpy-simpletransformer" title="Permanent link">&para;</a></h5>
+<ul>
+<li><strong>Purpose</strong>: Transformer model for sequence processing</li>
+<li><strong>Classes</strong>:</li>
+<li><code>PositionalEncoding</code>: Positional encoding for transformers</li>
+<li><code>MultiHeadAttention</code>: Multi-head attention layer</li>
+<li><code>TransformerBlock</code>: Transformer block with residual connections</li>
+<li><code>SimpleTransformer</code>: Complete transformer model</li>
+<li><code>TransformerFactory</code>: Factory for common transformer configurations</li>
+<li><strong>Features</strong>:</li>
+<li>Multi-head attention</li>
+<li>Positional encoding</li>
+<li>Layer normalization</li>
+<li>Feed-forward networks</li>
+<li>Pre-configured for text classification and language modeling</li>
+</ul>
+<hr />
+<h2 id="training-module">🎓 Training Module<a class="headerlink" href="#training-module" title="Permanent link">&para;</a></h2>
+<p>The <strong>Training Module</strong> provides tools for training models:</p>
+<h3 id="trainers"><code>trainers/</code><a class="headerlink" href="#trainers" title="Permanent link">&para;</a></h3>
+<h4 id="supervised_trainerpy-supervisedtrainer"><code>supervised_trainer.py</code> - SupervisedTrainer<a class="headerlink" href="#supervised_trainerpy-supervisedtrainer" title="Permanent link">&para;</a></h4>
+<ul>
+<li><strong>Purpose</strong>: Trainer for supervised learning models</li>
+<li><strong>Features</strong>:</li>
+<li>Support for both scikit-learn and PyTorch models</li>
+<li>Batch training with DataLoader</li>
+<li>Validation during training</li>
+<li>Early stopping</li>
+<li>Metrics tracking</li>
+<li>Model saving/loading</li>
+<li>Callback support</li>
+</ul>
+<h3 id="optimizers"><code>optimizers/</code><a class="headerlink" href="#optimizers" title="Permanent link">&para;</a></h3>
+<h4 id="custom_optimizerspy"><code>custom_optimizers.py</code><a class="headerlink" href="#custom_optimizerspy" title="Permanent link">&para;</a></h4>
+<ul>
+<li><strong>Purpose</strong>: Custom optimization algorithms</li>
+<li><strong>Classes</strong>:</li>
+<li><code>AdamW</code>: Adam with decoupled weight decay</li>
+<li><code>SGDW</code>: SGD with weight decay</li>
+<li><code>RAdam</code>: Rectified Adam optimizer</li>
+<li><code>OptimizerFactory</code>: Factory for creating optimizers</li>
+<li><strong>Features</strong>:</li>
+<li>Decoupled weight decay</li>
+<li>AMSGrad support</li>
+<li>Nesterov momentum</li>
+</ul>
+<h3 id="loss_functions"><code>loss_functions/</code><a class="headerlink" href="#loss_functions" title="Permanent link">&para;</a></h3>
+<h4 id="custom_lossespy"><code>custom_losses.py</code><a class="headerlink" href="#custom_lossespy" title="Permanent link">&para;</a></h4>
+<ul>
+<li><strong>Purpose</strong>: Custom loss functions</li>
+<li><strong>Classes</strong>:</li>
+<li><code>FocalLoss</code>: Focal loss for imbalanced classification</li>
+<li><code>ContrastiveLoss</code>: Contrastive loss for siamese networks</li>
+<li><code>TripletLoss</code>: Triplet loss for metric learning</li>
+<li><code>DiceLoss</code>: Dice loss for segmentation</li>
+<li><code>LabelSmoothingLoss</code>: Label smoothing loss for classification</li>
+<li><code>LossFunctionFactory</code>: Factory for creating loss functions</li>
+<li><strong>Features</strong>:</li>
+<li>Support for classification and regression tasks</li>
+<li>Customizable parameters</li>
+</ul>
+<h3 id="metrics"><code>metrics/</code><a class="headerlink" href="#metrics" title="Permanent link">&para;</a></h3>
+<h4 id="classification_metricspy"><code>classification_metrics.py</code><a class="headerlink" href="#classification_metricspy" title="Permanent link">&para;</a></h4>
+<ul>
+<li><strong>Purpose</strong>: Classification evaluation metrics</li>
+<li><strong>Classes</strong>:</li>
+<li><code>ClassificationMetrics</code>: Collection of classification metrics</li>
+<li><code>BinaryClassificationMetrics</code>: Metrics for binary classification</li>
+<li><code>MultiClassClassificationMetrics</code>: Metrics for multi-class classification</li>
+<li><strong>Features</strong>:</li>
+<li>Accuracy, Precision, Recall, F1-score</li>
+<li>ROC AUC, Average Precision</li>
+<li>Confusion matrix</li>
+<li>Classification report</li>
+<li>Sensitivity, Specificity</li>
+<li>Per-class metrics</li>
+</ul>
+<hr />
+<h2 id="inference-module">🔮 Inference Module<a class="headerlink" href="#inference-module" title="Permanent link">&para;</a></h2>
+<p>The <strong>Inference Module</strong> provides tools for making predictions and explaining them:</p>
+<h3 id="predictors"><code>predictors/</code><a class="headerlink" href="#predictors" title="Permanent link">&para;</a></h3>
+<h4 id="model_predictorpy-modelpredictor-imagepredictor-textpredictor"><code>model_predictor.py</code> - ModelPredictor, ImagePredictor, TextPredictor<a class="headerlink" href="#model_predictorpy-modelpredictor-imagepredictor-textpredictor" title="Permanent link">&para;</a></h4>
+<ul>
+<li><strong>Purpose</strong>: Universal predictor for trained models</li>
+<li><strong>Classes</strong>:</li>
+<li><code>ModelPredictor</code>: Base predictor for any model type</li>
+<li><code>ImagePredictor</code>: Predictor for image classification models</li>
+<li><code>TextPredictor</code>: Predictor for text classification models</li>
+<li><strong>Features</strong>:</li>
+<li>Support for PyTorch, scikit-learn, and Keras models</li>
+<li>Batch prediction</li>
+<li>Preprocessing and postprocessing hooks</li>
+<li>Image-specific preprocessing (resizing, normalization)</li>
+<li>Text tokenization support</li>
+</ul>
+<h3 id="explainers"><code>explainers/</code><a class="headerlink" href="#explainers" title="Permanent link">&para;</a></h3>
+<h4 id="lime_explainerpy-limeexplainer-limeimageexplainer"><code>lime_explainer.py</code> - LIMEExplainer, LIMEImageExplainer<a class="headerlink" href="#lime_explainerpy-limeexplainer-limeimageexplainer" title="Permanent link">&para;</a></h4>
+<ul>
+<li><strong>Purpose</strong>: Local Interpretable Model-agnostic Explanations</li>
+<li><strong>Classes</strong>:</li>
+<li><code>LIMEExplainer</code>: LIME for tabular data</li>
+<li><code>LIMEImageExplainer</code>: LIME for image data</li>
+<li><strong>Features</strong>:</li>
+<li>Local model approximation</li>
+<li>Feature importance calculation</li>
+<li>Text and image visualization</li>
+</ul>
+<h4 id="shap_explainerpy-kernelshap-deepshap"><code>shap_explainer.py</code> - KernelSHAP, DeepSHAP<a class="headerlink" href="#shap_explainerpy-kernelshap-deepshap" title="Permanent link">&para;</a></h4>
+<ul>
+<li><strong>Purpose</strong>: SHapley Additive exPlanations</li>
+<li><strong>Classes</strong>:</li>
+<li><code>KernelSHAP</code>: Kernel SHAP for any model</li>
+<li><code>DeepSHAP</code>: SHAP for deep learning models</li>
+<li><strong>Features</strong>:</li>
+<li>Shapley value calculation</li>
+<li>Feature importance ranking</li>
+<li>Visualization of explanations</li>
+</ul>
+<h3 id="api"><code>api/</code><a class="headerlink" href="#api" title="Permanent link">&para;</a></h3>
+<h4 id="fastapi_apppy"><code>fastapi_app.py</code><a class="headerlink" href="#fastapi_apppy" title="Permanent link">&para;</a></h4>
+<ul>
+<li><strong>Purpose</strong>: REST API for model serving</li>
+<li><strong>Features</strong>:</li>
+<li>Model registration and management</li>
+<li>Prediction endpoints</li>
+<li>Explanation endpoints</li>
+<li>File upload support</li>
+<li>CORS support</li>
+<li>Health check endpoint</li>
+<li>Automatic model loading on startup</li>
+</ul>
+<hr />
+<h2 id="interfaces-module">🖥️ Interfaces Module<a class="headerlink" href="#interfaces-module" title="Permanent link">&para;</a></h2>
+<p>The <strong>Interfaces Module</strong> provides different ways to interact with the AI System:</p>
+<h3 id="cli-command-line-interface"><code>cli/</code> - Command Line Interface<a class="headerlink" href="#cli-command-line-interface" title="Permanent link">&para;</a></h3>
+<h4 id="main_clipy-clicontroller"><code>main_cli.py</code> - CLIController<a class="headerlink" href="#main_clipy-clicontroller" title="Permanent link">&para;</a></h4>
+<ul>
+<li><strong>Purpose</strong>: Command-line interface for the AI System</li>
+<li><strong>Features</strong>:</li>
+<li>Model training from CSV files</li>
+<li>Prediction on new data</li>
+<li>Model evaluation</li>
+<li>System information display</li>
+<li>Model listing</li>
+<li><strong>Usage</strong>:
+  <div class="highlight"><pre><span></span><code><span class="c1"># Train a model</span>
+python<span class="w"> </span>-m<span class="w"> </span>interfaces.cli.main_cli<span class="w"> </span>train<span class="w"> </span>--model<span class="w"> </span>linear_regression<span class="w"> </span>--data<span class="w"> </span>train.csv<span class="w"> </span>--target<span class="w"> </span>y
+
+<span class="c1"># Make predictions</span>
+python<span class="w"> </span>-m<span class="w"> </span>interfaces.cli.main_cli<span class="w"> </span>predict<span class="w"> </span>--model<span class="w"> </span>linear_regression<span class="w"> </span>--data<span class="w"> </span>test.csv
+
+<span class="c1"># Evaluate a model</span>
+python<span class="w"> </span>-m<span class="w"> </span>interfaces.cli.main_cli<span class="w"> </span>evaluate<span class="w"> </span>--model<span class="w"> </span>linear_regression<span class="w"> </span>--data<span class="w"> </span>test.csv<span class="w"> </span>--target<span class="w"> </span>y
+
+<span class="c1"># Show system info</span>
+python<span class="w"> </span>-m<span class="w"> </span>interfaces.cli.main_cli<span class="w"> </span>info
+</code></pre></div></li>
+</ul>
+<h3 id="gui-graphical-user-interface"><code>gui/</code> - Graphical User Interface<a class="headerlink" href="#gui-graphical-user-interface" title="Permanent link">&para;</a></h3>
+<h4 id="main_guipy-aiapp"><code>main_gui.py</code> - AIApp<a class="headerlink" href="#main_guipy-aiapp" title="Permanent link">&para;</a></h4>
+<ul>
+<li><strong>Purpose</strong>: Graphical user interface using Tkinter</li>
+<li><strong>Features</strong>:</li>
+<li>Data loading and preview</li>
+<li>Model training configuration</li>
+<li>Prediction interface</li>
+<li>Explanation generation</li>
+<li>Logs display</li>
+<li>Status bar</li>
+<li><strong>Tabs</strong>:</li>
+<li>Data: Load and preview datasets</li>
+<li>Train: Configure and start training</li>
+<li>Predict: Make predictions on new data</li>
+<li>Explain: Generate explanations for predictions</li>
+<li>Logs: View system logs</li>
+</ul>
+<h3 id="web-web-interface"><code>web/</code> - Web Interface<a class="headerlink" href="#web-web-interface" title="Permanent link">&para;</a></h3>
+<h4 id="web_interfacepy"><code>web_interface.py</code><a class="headerlink" href="#web_interfacepy" title="Permanent link">&para;</a></h4>
+<ul>
+<li><strong>Purpose</strong>: Web-based interface using Flask</li>
+<li><strong>Features</strong>:</li>
+<li>Home page with system overview</li>
+<li>Training page for model configuration</li>
+<li>Prediction page for making predictions</li>
+<li>Explanation page for generating explanations</li>
+<li>REST API endpoints</li>
+<li><strong>Pages</strong>:</li>
+<li><code>/</code>: Home page</li>
+<li><code>/train</code>: Training page</li>
+<li><code>/predict</code>: Prediction page</li>
+<li><code>/explain</code>: Explanation page</li>
+<li><strong>API Endpoints</strong>:</li>
+<li><code>GET /api/models</code>: List all models</li>
+<li><code>POST /api/train</code>: Train a model</li>
+<li><code>POST /api/predict</code>: Make a prediction</li>
+<li><code>POST /api/explain</code>: Generate explanation</li>
+<li><code>POST /api/upload</code>: Upload a file</li>
+</ul>
+<hr />
+<h2 id="utils-module">🛠️ Utils Module<a class="headerlink" href="#utils-module" title="Permanent link">&para;</a></h2>
+<p>The <strong>Utils Module</strong> provides utility functions:</p>
+<h3 id="math"><code>math/</code><a class="headerlink" href="#math" title="Permanent link">&para;</a></h3>
+<h4 id="linear_algebrapy-linearalgebrautils"><code>linear_algebra.py</code> - LinearAlgebraUtils<a class="headerlink" href="#linear_algebrapy-linearalgebrautils" title="Permanent link">&para;</a></h4>
+<ul>
+<li><strong>Purpose</strong>: Linear algebra operations</li>
+<li><strong>Methods</strong>:</li>
+<li>Matrix operations (multiplication, inverse, transpose)</li>
+<li>Vector operations (dot product, norm, normalization)</li>
+<li>Decompositions (SVD, QR, Cholesky)</li>
+<li>Solvers (linear systems, least squares)</li>
+<li>Distance metrics (cosine, Euclidean, Manhattan)</li>
+</ul>
+<h4 id="statisticspy-statisticsutils"><code>statistics.py</code> - StatisticsUtils<a class="headerlink" href="#statisticspy-statisticsutils" title="Permanent link">&para;</a></h4>
+<ul>
+<li><strong>Purpose</strong>: Statistical functions</li>
+<li><strong>Methods</strong>:</li>
+<li>Central tendency (mean, median, mode)</li>
+<li>Dispersion (std, var, range, IQR)</li>
+<li>Shape (skewness, kurtosis)</li>
+<li>Correlation and covariance</li>
+<li>Z-score calculation</li>
+<li>Percentiles and histograms</li>
+<li>Statistical tests (t-test, chi-square, normality test)</li>
+<li>Descriptive statistics</li>
+</ul>
+<h3 id="visualization"><code>visualization/</code><a class="headerlink" href="#visualization" title="Permanent link">&para;</a></h3>
+<h4 id="plottingpy-plotter"><code>plotting.py</code> - Plotter<a class="headerlink" href="#plottingpy-plotter" title="Permanent link">&para;</a></h4>
+<ul>
+<li><strong>Purpose</strong>: Data visualization utilities</li>
+<li><strong>Methods</strong>:</li>
+<li>Line plots (single and multiple)</li>
+<li>Bar plots (single and grouped)</li>
+<li>Histograms and distribution plots</li>
+<li>Scatter plots (with and without regression line)</li>
+<li>Box plots</li>
+<li>Heatmaps</li>
+<li>Correlation matrices</li>
+<li>Pair plots</li>
+<li>Confusion matrices</li>
+<li>ROC curves</li>
+<li>Training curves</li>
+<li><strong>Features</strong>:</li>
+<li>Matplotlib and Seaborn support</li>
+<li>Automatic plot saving</li>
+<li>Customizable styles and colors</li>
+</ul>
+<h3 id="helpers"><code>helpers/</code><a class="headerlink" href="#helpers" title="Permanent link">&para;</a></h3>
+<h4 id="file_utilspy-fileutils"><code>file_utils.py</code> - FileUtils<a class="headerlink" href="#file_utilspy-fileutils" title="Permanent link">&para;</a></h4>
+<ul>
+<li><strong>Purpose</strong>: File and directory operations</li>
+<li><strong>Methods</strong>:</li>
+<li>Directory creation and management</li>
+<li>File copying, moving, deletion</li>
+<li>File reading and writing (text, JSON, pickle, CSV)</li>
+<li>File metadata (size, modification time, hash)</li>
+<li>File comparison</li>
+<li>File searching and listing</li>
+</ul>
+<hr />
+<h2 id="tests-module">🧪 Tests Module<a class="headerlink" href="#tests-module" title="Permanent link">&para;</a></h2>
+<p>The <strong>Tests Module</strong> contains comprehensive tests:</p>
+<h3 id="unit-unit-tests"><code>unit/</code> - Unit Tests<a class="headerlink" href="#unit-unit-tests" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Purpose</strong>: Test individual components in isolation</li>
+<li><strong>Files</strong>:</li>
+<li><code>test_core.py</code>: Tests for core module</li>
+<li><code>test_data.py</code>: Tests for data module</li>
+<li><code>test_models.py</code>: Tests for models module</li>
+<li><strong>Features</strong>:</li>
+<li>Configuration tests</li>
+<li>Logging tests</li>
+<li>Data cleaning and normalization tests</li>
+<li>Model training and prediction tests</li>
+<li>Database operation tests</li>
+</ul>
+<h3 id="integration-integration-tests"><code>integration/</code> - Integration Tests<a class="headerlink" href="#integration-integration-tests" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Purpose</strong>: Test interactions between components</li>
+<li><strong>Files</strong>:</li>
+<li><code>test_training_pipeline.py</code>: Tests for complete training workflows</li>
+<li><strong>Features</strong>:</li>
+<li>End-to-end training pipeline tests</li>
+<li>Data preprocessing to prediction workflow</li>
+<li>Model saving and loading</li>
+<li>Custom optimizer and loss function integration</li>
+</ul>
+<h3 id="performance-performance-tests"><code>performance/</code> - Performance Tests<a class="headerlink" href="#performance-performance-tests" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Purpose</strong>: Benchmark tests for performance</li>
+<li><strong>Files</strong>:</li>
+<li><code>test_model_performance.py</code>: Performance tests for models</li>
+<li><strong>Features</strong>:</li>
+<li>Training speed tests</li>
+<li>Prediction latency tests</li>
+<li>Memory usage tests</li>
+<li>Batch size impact tests</li>
+<li>Model size impact tests</li>
+</ul>
+<hr />
+<h2 id="dependencies">📦 Dependencies<a class="headerlink" href="#dependencies" title="Permanent link">&para;</a></h2>
+<p>The AI System has the following dependencies:</p>
+<h3 id="core-dependencies">Core Dependencies<a class="headerlink" href="#core-dependencies" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Python 3.8+</li>
+<li>NumPy</li>
+<li>Pandas</li>
+<li>Scikit-learn</li>
+<li>PyTorch</li>
+<li>Torchvision (optional, for vision tasks)</li>
+<li>Pillow (PIL)</li>
+<li>OpenCV (cv2)</li>
+<li>SQLite3 (built-in)</li>
+</ul>
+<h3 id="optional-dependencies">Optional Dependencies<a class="headerlink" href="#optional-dependencies" title="Permanent link">&para;</a></h3>
+<ul>
+<li>TensorFlow/Keras (for Keras model support)</li>
+<li>FastAPI (for REST API)</li>
+<li>Uvicorn (for FastAPI server)</li>
+<li>Flask (for web interface)</li>
+<li>Tkinter (built-in, for GUI)</li>
+<li>Matplotlib (for visualization)</li>
+<li>Seaborn (for visualization)</li>
+<li>Scipy (for statistical functions)</li>
+<li>GPUtil (for GPU monitoring)</li>
+<li>psutil (for system monitoring)</li>
+</ul>
+<h3 id="development-dependencies">Development Dependencies<a class="headerlink" href="#development-dependencies" title="Permanent link">&para;</a></h3>
+<ul>
+<li>pytest (for testing)</li>
+<li>black (for code formatting)</li>
+<li>flake8 (for linting)</li>
+<li>mypy (for type checking)</li>
+</ul>
+<hr />
+<h2 id="summary">📝 Summary<a class="headerlink" href="#summary" title="Permanent link">&para;</a></h2>
+<p>The AI System provides a <strong>comprehensive, modular, and extensible</strong> platform for machine learning and deep learning workflows. With its well-organized architecture, it supports:</p>
+<ol>
+<li><strong>Flexible Data Handling</strong>: From raw data to preprocessed features</li>
+<li><strong>Diverse Model Support</strong>: From traditional ML to state-of-the-art DL</li>
+<li><strong>Comprehensive Training</strong>: With custom optimizers, loss functions, and metrics</li>
+<li><strong>Powerful Inference</strong>: With prediction, explanation, and API serving</li>
+<li><strong>Multiple Interfaces</strong>: CLI, GUI, and Web for different use cases</li>
+<li><strong>Robust Utilities</strong>: Math, visualization, and file operations</li>
+<li><strong>Thorough Testing</strong>: Unit, integration, and performance tests</li>
+</ol>
+<p>This architecture ensures that the AI System is <strong>scalable, maintainable, and production-ready</strong> for a wide range of machine learning applications.</p>
+
+
+
+
+
+
+
+  
+    
+  
+  
+
+
+  <aside class="md-source-file">
+    
+      
+  <span class="md-source-file__fact">
+    <span class="md-icon" title="Son yeniləmə">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
+    </span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="28 dekabr 2026 15:03:34 UTC">28 dekabr 2026</span>
+  </span>
+
+    
+    
+    
+    
+  </aside>
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Yuxarıya qayıt
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      &copy; 2024 <a href="https://github.com/Mireyyub" target="_blank" rel="noopener">Mireyyub</a>
+
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/Mireyyub/zenthon" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://www.linkedin.com/in/mireyyub" target="_blank" rel="noopener" title="www.linkedin.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3M135.4 416H69V202.2h66.5V416zM102.2 96a38.5 38.5 0 1 1 0 77 38.5 38.5 0 1 1 0-77m282.1 320h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9z"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tabs", "navigation.sections", "navigation.top", "toc.integrate", "search.suggest", "search.highlight"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "M\u00fcbadil\u0259 buferin\u0259 kopyalan\u0131b", "clipboard.copy": "M\u00fcbadil\u0259 buferin\u0259 kopyala", "search.result.more.one": "Bu s\u0259hif\u0259d\u0259 daha 1 d\u0259n\u0259", "search.result.more.other": "Bu s\u0259hif\u0259d\u0259 daha # d\u0259n\u0259", "search.result.none": "Uy\u011fun s\u0259n\u0259dl\u0259r yoxdur", "search.result.one": "1 d\u0259n\u0259 uy\u011fun n\u0259tic\u0259 var", "search.result.other": "# d\u0259n\u0259 uy\u011fun n\u0259tic\u0259 var", "search.result.placeholder": "Axtarma\u011fa ba\u015flamaq \u00fc\u00e7\u00fcn yaz\u0131n", "search.result.term.missing": "Tap\u0131lmad\u0131", "select.version": "Versiyan\u0131 se\u00e7"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+    
+  </body>
+</html>
