@@ -4,8 +4,8 @@ from __future__ import annotations
 
 
 def test_event_bus_accepts_event_name_enum():
-    from core.event_bus import EventBus
     from core.contracts.events import EventName
+    from core.event_bus import EventBus
 
     bus = EventBus()
     seen = []
@@ -85,7 +85,9 @@ def test_hub_filter_and_disconnect():
 
 def test_websocket_ping_and_redacted_typed_event(monkeypatch, tmp_path):
     from importlib import import_module
+
     from fastapi.testclient import TestClient
+
     from core.contracts.events import EventName
     from core.event_bus import EventBus
     from core.event_store import EventReadModel

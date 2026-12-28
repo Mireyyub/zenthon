@@ -305,5 +305,5 @@ python -m interfaces.cli.main_cli evaluate --model linear_regression --data test
 
 - [Quraşdırma](installation.md) — Layihəni quraşdırmaq
 - [Arxitektura](architecture.md) — Layihənin arxitekturasını öyrənmək
-- [Modullar](modules/) — Hər bir modulu detallı öyrənmək
-- [API Sənədləri](api_reference.md) — REST API sənədləri
+- [Modullar](PUBLIC_SURFACE.md) — Python modullarından istifadə
+- [Veb interfeys](UI.md) — Yerli API-yə qoşulmaq

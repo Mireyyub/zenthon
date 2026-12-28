@@ -59,16 +59,32 @@ class PathConfig:
     base_dir: Path = field(default_factory=_repo_root)
     data_dir: Path = field(default_factory=lambda: _repo_root() / "data")
     leon_dir: Path = field(default_factory=lambda: _repo_root() / "data" / "leon")
-    facts_dir: Path = field(default_factory=lambda: _repo_root() / "data" / "leon" / "facts")
-    graph_dir: Path = field(default_factory=lambda: _repo_root() / "data" / "leon" / "graph")
-    memory_dir: Path = field(default_factory=lambda: _repo_root() / "data" / "leon" / "memory")
-    learning_dir: Path = field(default_factory=lambda: _repo_root() / "data" / "leon" / "learning")
-    traces_dir: Path = field(default_factory=lambda: _repo_root() / "data" / "leon" / "traces")
-    checkpoints_dir: Path = field(default_factory=lambda: _repo_root() / "data" / "leon" / "checkpoints")
+    facts_dir: Path = field(
+        default_factory=lambda: _repo_root() / "data" / "leon" / "facts"
+    )
+    graph_dir: Path = field(
+        default_factory=lambda: _repo_root() / "data" / "leon" / "graph"
+    )
+    memory_dir: Path = field(
+        default_factory=lambda: _repo_root() / "data" / "leon" / "memory"
+    )
+    learning_dir: Path = field(
+        default_factory=lambda: _repo_root() / "data" / "leon" / "learning"
+    )
+    traces_dir: Path = field(
+        default_factory=lambda: _repo_root() / "data" / "leon" / "traces"
+    )
+    checkpoints_dir: Path = field(
+        default_factory=lambda: _repo_root() / "data" / "leon" / "checkpoints"
+    )
     logs_dir: Path = field(default_factory=lambda: _repo_root() / "logs")
     models_dir: Path = field(default_factory=lambda: _repo_root() / "models")
-    datasets_dir: Path = field(default_factory=lambda: _repo_root() / "data" / "datasets")
-    saved_models_dir: Path = field(default_factory=lambda: _repo_root() / "models" / "saved_models")
+    datasets_dir: Path = field(
+        default_factory=lambda: _repo_root() / "data" / "datasets"
+    )
+    saved_models_dir: Path = field(
+        default_factory=lambda: _repo_root() / "models" / "saved_models"
+    )
 
     def ensure(self) -> "PathConfig":
         for p in (
@@ -143,7 +159,9 @@ class ModelConfig:
 @dataclass
 class TrainingConfig:
     device: str = field(
-        default_factory=lambda: "cuda" if os.environ.get("CUDA_VISIBLE_DEVICES") else "cpu"
+        default_factory=lambda: (
+            "cuda" if os.environ.get("CUDA_VISIBLE_DEVICES") else "cpu"
+        )
     )
     mixed_precision: bool = True
     gradient_clip: Optional[float] = 1.0
@@ -217,8 +235,12 @@ def paths_for_data_dir(data_dir: Path) -> PathConfig:
 def _build_llm(desktop_model: Optional[str] = None) -> LLMSettings:
     if desktop_model is None:
         desktop_model = load_desktop_settings().get("model", "")
-    provider = _env("LEON_LLM_PROVIDER", "ollama", "ZENTHON_LLM_PROVIDER", "LLM_PROVIDER").lower()
-    ollama_host = _env("LEON_OLLAMA_HOST", "http://localhost:11434", "OLLAMA_HOST").rstrip("/")
+    provider = _env(
+        "LEON_LLM_PROVIDER", "ollama", "ZENTHON_LLM_PROVIDER", "LLM_PROVIDER"
+    ).lower()
+    ollama_host = _env(
+        "LEON_OLLAMA_HOST", "http://localhost:11434", "OLLAMA_HOST"
+    ).rstrip("/")
     presets = {
         "ollama": {
             "base_url": f"{ollama_host}/v1",
@@ -257,7 +279,9 @@ def _build_llm(desktop_model: Optional[str] = None) -> LLMSettings:
     if provider == "ollama" and not api_key:
         api_key = "ollama"
     base_url = _env("LEON_LLM_BASE_URL", preset["base_url"], "ZENTHON_LLM_BASE_URL")
-    default_model = desktop_model if provider == "ollama" and desktop_model else preset["model"]
+    default_model = (
+        desktop_model if provider == "ollama" and desktop_model else preset["model"]
+    )
     model = _env("LEON_LLM_MODEL", default_model, "ZENTHON_LLM_MODEL")
     embed_model = _env("LEON_EMBED_MODEL", "nomic-embed-text", "ZENTHON_EMBED_MODEL")
     return LLMSettings(
@@ -317,7 +341,9 @@ def load_config(config_file: Optional[str] = None) -> SystemConfig:
     return cfg
 
 
-def apply_desktop_profile(data_dir: Path | str, model: str, event_persist: bool) -> SystemConfig:
+def apply_desktop_profile(
+    data_dir: Path | str, model: str, event_persist: bool
+) -> SystemConfig:
     """Apply completed local first-run choices to the active process configuration."""
     config.path = _build_paths(str(Path(data_dir).expanduser().resolve())).ensure()
     if config.llm.provider == "ollama":
@@ -336,9 +362,14 @@ def save_config(cfg: SystemConfig, config_file: str) -> None:
         "debug": cfg.debug,
         "paths": cfg.path.as_dict(),
         "llm": cfg.llm.as_dict(),
-        "events": {"persist": cfg.events.persist, "max_records": cfg.events.max_records},
+        "events": {
+            "persist": cfg.events.persist,
+            "max_records": cfg.events.max_records,
+        },
     }
-    Path(config_file).write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
+    Path(config_file).write_text(
+        json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8"
+    )
 
 
 # Global – process start-da env oxunur

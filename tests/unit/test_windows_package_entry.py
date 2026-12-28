@@ -2,11 +2,13 @@ from __future__ import annotations
 
 
 def test_packaged_entry_routes_explicit_smoke_modes(monkeypatch):
-    import zenthon_desktop
     import interfaces.desktop.package_smoke as package_smoke
+    import zenthon_desktop
 
     calls = []
-    monkeypatch.setattr(package_smoke, "run_and_exit", lambda kind: calls.append(kind) or 0)
+    monkeypatch.setattr(
+        package_smoke, "run_and_exit", lambda kind: calls.append(kind) or 0
+    )
     assert zenthon_desktop.main(["--smoke"]) == 0
     assert zenthon_desktop.main(["--bridge-smoke"]) == 0
     assert calls == ["core", "bridge"]
@@ -24,7 +26,9 @@ def test_packaged_desktop_uses_one_bridge_and_honors_leon_options(monkeypatch):
     from interfaces.desktop import runtime
 
     calls = []
-    monkeypatch.setattr(leon_desktop, "_maybe_open_browser", lambda: calls.append("browser"))
+    monkeypatch.setattr(
+        leon_desktop, "_maybe_open_browser", lambda: calls.append("browser")
+    )
     monkeypatch.setattr(leon_desktop, "run_desktop", lambda: calls.append("gui_only"))
     monkeypatch.setattr(runtime, "run_desktop", lambda port: calls.append(port))
     monkeypatch.setenv("LEON_API_PORT", "8012")

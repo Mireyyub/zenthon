@@ -5,13 +5,17 @@ from __future__ import annotations
 import re
 from typing import Any, Dict, Optional
 
-from agents.base import BaseAgent, AgentResult
+from agents.base import AgentResult, BaseAgent
 
 
 class VisionAgent(BaseAgent):
     PRODUCTION = False
 
-    def __init__(self, name: str = "VisionAgent", description: str = "Image understand + generate"):
+    def __init__(
+        self,
+        name: str = "VisionAgent",
+        description: str = "Image understand + generate",
+    ):
         super().__init__(name=name, description=description)
 
     def run(self, task: str, context: Optional[Dict[str, Any]] = None) -> AgentResult:
@@ -20,18 +24,25 @@ class VisionAgent(BaseAgent):
         path = ctx.get("path") or ctx.get("image") or self._extract_path(task)
 
         try:
-            if any(k in task_l for k in ("generate", "generasiya", "yarat", "draw", "rəsm")):
+            if any(
+                k in task_l for k in ("generate", "generasiya", "yarat", "draw", "rəsm")
+            ):
                 return self._generate(task, ctx)
             if any(k in task_l for k in ("understand", "anla", "analiz", "analyze")):
                 return self._understand(path, task, ctx)
-            if any(k in task_l for k in ("describe", "təsvir", "nə görünür", "what is")):
+            if any(
+                k in task_l for k in ("describe", "təsvir", "nə görünür", "what is")
+            ):
                 return self._describe(path, task, ctx)
-            if any(k in task_l for k in ("process", "resize", "thumbnail", "grayscale", "blur")):
+            if any(
+                k in task_l
+                for k in ("process", "resize", "thumbnail", "grayscale", "blur")
+            ):
                 return self._process(path, task_l, ctx)
             if path:
                 return self._understand(path, task, ctx)
-            from multimodal.vision import vision_available
             from multimodal.image_ops import list_supported
+            from multimodal.vision import vision_available
 
             return AgentResult(
                 success=True,
@@ -43,7 +54,9 @@ class VisionAgent(BaseAgent):
                 metadata={"experimental": True},
             )
         except Exception as e:
-            return AgentResult(success=False, error=str(e), metadata={"experimental": True})
+            return AgentResult(
+                success=False, error=str(e), metadata={"experimental": True}
+            )
 
     def _extract_path(self, task: str) -> Optional[str]:
         if not task:
@@ -74,16 +87,29 @@ class VisionAgent(BaseAgent):
         if not path:
             return AgentResult(success=False, error="path lazımdır")
         op = ctx.get("op") or "thumbnail"
-        for cand in ("thumbnail", "resize", "grayscale", "blur", "invert", "rotate90", "rotate180"):
+        for cand in (
+            "thumbnail",
+            "resize",
+            "grayscale",
+            "blur",
+            "invert",
+            "rotate90",
+            "rotate180",
+        ):
             if cand in task_l:
                 op = cand
                 break
         from multimodal.image_ops import process_image
 
         out = process_image(
-            path, op=op, width=int(ctx.get("width") or 256), height=int(ctx.get("height") or 256)
+            path,
+            op=op,
+            width=int(ctx.get("width") or 256),
+            height=int(ctx.get("height") or 256),
         )
-        return AgentResult(success=bool(out.get("ok")), output=out, error=out.get("error"))
+        return AgentResult(
+            success=bool(out.get("ok")), output=out, error=out.get("error")
+        )
 
     def _describe(self, path: Optional[str], task: str, ctx: Dict) -> AgentResult:
         if not path:
@@ -93,7 +119,9 @@ class VisionAgent(BaseAgent):
             )
         from multimodal.vision import describe_image
 
-        out = describe_image(path, prompt=ctx.get("prompt") or task, model=ctx.get("model"))
+        out = describe_image(
+            path, prompt=ctx.get("prompt") or task, model=ctx.get("model")
+        )
         return AgentResult(
             success=bool(out.get("ok")),
             output=out,
@@ -102,7 +130,7 @@ class VisionAgent(BaseAgent):
         )
 
     def _generate(self, task: str, ctx: Dict) -> AgentResult:
-        from multimodal.generate import generate_image, generate_card
+        from multimodal.generate import generate_card, generate_image
 
         style = ctx.get("style") or "auto"
         for s in ("gradient", "noise", "shapes", "grid", "waves", "scene"):
@@ -110,7 +138,9 @@ class VisionAgent(BaseAgent):
                 style = s
                 break
         if "card" in task.lower() or ctx.get("card"):
-            out = generate_card(ctx.get("title") or task[:60], subtitle=ctx.get("subtitle") or "Leon")
+            out = generate_card(
+                ctx.get("title") or task[:60], subtitle=ctx.get("subtitle") or "Leon"
+            )
         else:
             out = generate_image(
                 prompt=task,

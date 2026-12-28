@@ -43,7 +43,9 @@ def load_lesson(lesson_id: str, volume_id: Optional[str] = None) -> Dict[str, An
     return parse_lesson_markdown(text, lesson_id=lesson_id, source=str(path))
 
 
-def parse_lesson_markdown(text: str, lesson_id: str = "", source: str = "") -> Dict[str, Any]:
+def parse_lesson_markdown(
+    text: str, lesson_id: str = "", source: str = ""
+) -> Dict[str, Any]:
     data: Dict[str, Any] = {
         "id": lesson_id,
         "name": "",
@@ -88,12 +90,19 @@ def parse_lesson_markdown(text: str, lesson_id: str = "", source: str = "") -> D
         elif header_u in ("DEFINITION",):
             data["definition"] = body
             data["concepts"].append(
-                {"id": 0, "statement": body.replace("\n", " ").strip(), "examples": [], "properties": {}}
+                {
+                    "id": 0,
+                    "statement": body.replace("\n", " ").strip(),
+                    "examples": [],
+                    "properties": {},
+                }
             )
         elif header_u in ("EXAMPLES", "NÜMUNƏLƏR"):
             data["examples"] = [ln.strip() for ln in body.splitlines() if ln.strip()]
         elif header_u in ("COUNTER EXAMPLES", "COUNTER_EXAMPLES"):
-            data["counter_examples"] = [ln.strip() for ln in body.splitlines() if ln.strip()]
+            data["counter_examples"] = [
+                ln.strip() for ln in body.splitlines() if ln.strip()
+            ]
         elif header_u in ("LOGICAL RULES", "LOGICAL_RULES"):
             rules = [ln.strip() for ln in body.splitlines() if ln.strip()]
             data["logical_rules"] = rules
@@ -120,9 +129,18 @@ def parse_lesson_markdown(text: str, lesson_id: str = "", source: str = "") -> D
     # did not discover structured lesson content.
     if not any((data["definition"], data["rules"], data["questions"])):
         known_headers = {
-            "GOAL", "DEFINITION", "EXAMPLES", "NÜMUNƏLƏR",
-            "COUNTER EXAMPLES", "COUNTER_EXAMPLES", "LOGICAL RULES",
-            "LOGICAL_RULES", "RULES", "EXERCISES", "QUESTIONS", "SELF TEST",
+            "GOAL",
+            "DEFINITION",
+            "EXAMPLES",
+            "NÜMUNƏLƏR",
+            "COUNTER EXAMPLES",
+            "COUNTER_EXAMPLES",
+            "LOGICAL RULES",
+            "LOGICAL_RULES",
+            "RULES",
+            "EXERCISES",
+            "QUESTIONS",
+            "SELF TEST",
         }
         active_header = ""
         active_lines: List[str] = []
@@ -144,7 +162,9 @@ def parse_lesson_markdown(text: str, lesson_id: str = "", source: str = "") -> D
     # Attach examples to first concept if present
     if data["examples"] and data["concepts"]:
         data["concepts"][0]["examples"] = list(
-            dict.fromkeys((data["concepts"][0].get("examples") or []) + data["examples"])
+            dict.fromkeys(
+                (data["concepts"][0].get("examples") or []) + data["examples"]
+            )
         )
 
     return data
@@ -158,7 +178,11 @@ def _parse_concept(header: str, body: str) -> Dict[str, Any]:
     mode = "statement"
     for ln in lines:
         low = ln.lower()
-        if low.startswith("nümun") or low.startswith("misal") or low.startswith("example"):
+        if (
+            low.startswith("nümun")
+            or low.startswith("misal")
+            or low.startswith("example")
+        ):
             mode = "examples"
             continue
         if ":" in ln and len(ln.split(":", 1)[0]) < 24:

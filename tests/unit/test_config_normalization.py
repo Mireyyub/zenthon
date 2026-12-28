@@ -33,7 +33,12 @@ def test_profile_model_and_credentials_are_provider_scoped(
     from core.config import apply_desktop_profile, config, load_config
     from core.desktop_settings import save_desktop_settings
 
-    for key in ("LEON_LLM_MODEL", "ZENTHON_LLM_MODEL", "LEON_LLM_API_KEY", "ZENTHON_LLM_API_KEY"):
+    for key in (
+        "LEON_LLM_MODEL",
+        "ZENTHON_LLM_MODEL",
+        "LEON_LLM_API_KEY",
+        "ZENTHON_LLM_API_KEY",
+    ):
         monkeypatch.delenv(key, raising=False)
     for name in ("openai", "xai", "groq"):
         monkeypatch.setenv(f"{name.upper()}_API_KEY", f"{name}-key")
@@ -56,7 +61,9 @@ def test_profile_model_and_credentials_are_provider_scoped(
     assert load_config().llm.model == "manual"
 
 
-def test_frozen_config_separates_user_files_from_bundled_resources(monkeypatch, tmp_path):
+def test_frozen_config_separates_user_files_from_bundled_resources(
+    monkeypatch, tmp_path
+):
     import sys
     from importlib import import_module
 

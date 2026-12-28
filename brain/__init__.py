@@ -14,13 +14,13 @@ INTERNAL (not for app code):
     Brain          — thin legacy stub
 """
 
-from brain.orchestrator import BrainOrchestrator
-from brain.reasoning.engine import reasoning_engine, ReasoningEngine
+from brain.core import Brain  # noqa: F401
 
 # Back-compat (internal / legacy — prefer BrainOrchestrator + ReasoningEngine)
 from brain.core_brain import ThinkingBrain  # noqa: F401
-from brain.core import Brain  # noqa: F401
 from brain.orchestrator import Orchestrator  # noqa: F401
+from brain.orchestrator import BrainOrchestrator
+from brain.reasoning.engine import ReasoningEngine, reasoning_engine
 
 # Bind broader mutate allowlist into SelfMutateEngine
 try:

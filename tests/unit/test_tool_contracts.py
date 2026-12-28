@@ -21,7 +21,7 @@ def test_agent_execution_requires_explicit_approval():
 
 
 def test_tool_gate_redacts_argument_in_audit_log():
-    from security.audit import AuditLog, audit_log
+    from security.audit import audit_log
     from security.gate import gate_tool
 
     previous_entries = audit_log._entries

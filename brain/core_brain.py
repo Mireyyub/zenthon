@@ -4,14 +4,14 @@ Core Thinking Brain (Leon) – kognitiv nüvə + async API.
 
 from __future__ import annotations
 
-from typing import Any, Dict, List, Optional, Union
+import asyncio
+import uuid
 from dataclasses import dataclass, field
 from datetime import datetime
-import uuid
-import asyncio
+from typing import Any, Dict, List, Optional, Union
 
-from core.logger import logger
 from core.event_bus import event_bus
+from core.logger import logger
 
 
 @dataclass
@@ -68,9 +68,10 @@ class ThinkingBrain:
     @property
     def memory(self):
         if self._memory is None:
-            from brain.memory.short_term import ShortTermMemory
-            from brain.memory.long_term import LongTermMemory
             from brain.memory.episodic import EpisodicMemory
+            from brain.memory.long_term import LongTermMemory
+            from brain.memory.short_term import ShortTermMemory
+
             self._memory = {
                 "short_term": ShortTermMemory(capacity=self.MAX_WORKING_MEMORY),
                 "long_term": LongTermMemory(),
@@ -83,6 +84,7 @@ class ThinkingBrain:
         if self._memory_manager is None:
             try:
                 from memory import MemoryManager
+
                 self._memory_manager = MemoryManager()
             except Exception:
                 self._memory_manager = None
@@ -93,6 +95,7 @@ class ThinkingBrain:
         if self._knowledge is None:
             try:
                 from knowledge import KnowledgeRetrieval
+
                 self._knowledge = KnowledgeRetrieval()
             except Exception:
                 self._knowledge = None
@@ -103,6 +106,7 @@ class ThinkingBrain:
         if self._graphrag is None:
             try:
                 from knowledge.graphrag import GraphRAG
+
                 self._graphrag = GraphRAG()
             except Exception:
                 self._graphrag = None
@@ -112,9 +116,10 @@ class ThinkingBrain:
     def reasoning(self):
         if self._reasoning is None:
             from brain.reasoning.chain_of_thought import ChainOfThought
-            from brain.reasoning.tree_of_thoughts import TreeOfThoughts
-            from brain.reasoning.skeleton_of_thought import SkeletonOfThought
             from brain.reasoning.planner import Planner
+            from brain.reasoning.skeleton_of_thought import SkeletonOfThought
+            from brain.reasoning.tree_of_thoughts import TreeOfThoughts
+
             self._reasoning = {
                 "cot": ChainOfThought(),
                 "tot": TreeOfThoughts(),
@@ -127,6 +132,7 @@ class ThinkingBrain:
     def action(self):
         if self._action is None:
             from brain.action.decision import DecisionEngine
+
             self._action = DecisionEngine()
         return self._action
 
@@ -134,6 +140,7 @@ class ThinkingBrain:
     def reflection_engine(self):
         if self._reflection is None:
             from brain.reflection import ReflectionEngine
+
             self._reflection = ReflectionEngine()
         return self._reflection
 
@@ -141,6 +148,7 @@ class ThinkingBrain:
     def goals(self):
         if self._goals is None:
             from brain.goals import GoalManager
+
             self._goals = GoalManager()
         return self._goals
 
@@ -159,7 +167,9 @@ class ThinkingBrain:
             if not self.goals.get_active():
                 self.goals.create(goal)
 
-        logger.info(f"[{self.name} Cycle {self.state.cycle_count}] START | mode={reasoning_mode}")
+        logger.info(
+            f"[{self.name} Cycle {self.state.cycle_count}] START | mode={reasoning_mode}"
+        )
 
         perceived = self.perception.process(input_data)
         thought = Thought(
@@ -208,7 +218,10 @@ class ThinkingBrain:
             )
             if self.enable_meta:
                 alt_report = self.reflection_engine.reflect(
-                    alt_result, len(relevant), self.state.cycle_count, self.state.current_goal
+                    alt_result,
+                    len(relevant),
+                    self.state.cycle_count,
+                    self.state.current_goal,
                 )
                 alt_result = self.reflection_engine.apply(alt_result, alt_report)
             if float(alt_result.get("confidence", 0)) > confidence:
@@ -225,12 +238,17 @@ class ThinkingBrain:
             event=thought.content,
             reasoning_trace=self.state.last_reasoning_trace,
             outcome=reasoning_result.get("conclusion"),
-            metadata={"confidence": confidence, "mode": selected_mode, "importance": thought.importance},
+            metadata={
+                "confidence": confidence,
+                "mode": selected_mode,
+                "importance": thought.importance,
+            },
         )
         if self.memory_manager:
             try:
                 self.memory_manager.remember(
-                    thought.content, kind="vector",
+                    thought.content,
+                    kind="vector",
                     metadata={"cycle": self.state.cycle_count, "mode": selected_mode},
                 )
             except Exception:
@@ -246,7 +264,12 @@ class ThinkingBrain:
 
         event_bus.publish(
             "BrainCycleCompleted",
-            {"cycle": self.state.cycle_count, "mode": selected_mode, "confidence": confidence, "name": self.name},
+            {
+                "cycle": self.state.cycle_count,
+                "mode": selected_mode,
+                "confidence": confidence,
+                "name": self.name,
+            },
             source="brain",
         )
 
@@ -261,7 +284,12 @@ class ThinkingBrain:
                 loop.create_task(
                     async_event_bus.publish(
                         "BrainCycleCompleted",
-                        {"cycle": self.state.cycle_count, "mode": selected_mode, "confidence": confidence, "name": self.name},
+                        {
+                            "cycle": self.state.cycle_count,
+                            "mode": selected_mode,
+                            "confidence": confidence,
+                            "name": self.name,
+                        },
                         source="brain",
                     )
                 )
@@ -311,7 +339,9 @@ class ThinkingBrain:
             ),
         )
 
-    def _retrieve_full_context(self, thought: Thought, use_knowledge: bool = True) -> List[str]:
+    def _retrieve_full_context(
+        self, thought: Thought, use_knowledge: bool = True
+    ) -> List[str]:
         ctx: List[str] = []
         ctx += self.memory["short_term"].retrieve(top_k=4)
         ctx += self.memory["long_term"].retrieve(query=thought.content, top_k=3)
@@ -375,9 +405,24 @@ class ThinkingBrain:
             return mode
         text = thought.content.lower()
         wc = len(text.split())
-        if wc > 35 or any(k in text for k in ("plan", "addım", "struktur", "mərhələ", "architect", "roadmap")):
+        if wc > 35 or any(
+            k in text
+            for k in ("plan", "addım", "struktur", "mərhələ", "architect", "roadmap")
+        ):
             return "sot"
-        if any(k in text for k in ("müqayisə", "alternativ", "seç", "hansı", "vs", "yoxsa", "fərq", "üstünlük")):
+        if any(
+            k in text
+            for k in (
+                "müqayisə",
+                "alternativ",
+                "seç",
+                "hansı",
+                "vs",
+                "yoxsa",
+                "fərq",
+                "üstünlük",
+            )
+        ):
             return "tot"
         return "cot"
 
@@ -395,7 +440,9 @@ class ThinkingBrain:
         mid = self.memory["long_term"].store(key, value, metadata)
         if self.memory_manager:
             try:
-                self.memory_manager.remember(str(value), kind="vector", metadata=metadata)
+                self.memory_manager.remember(
+                    str(value), kind="vector", metadata=metadata
+                )
             except Exception:
                 pass
         return mid
@@ -412,7 +459,11 @@ class ThinkingBrain:
             "active_goal_id": active.id if active else None,
             "working_memory_size": len(self.state.working_memory),
             "active_plan": self.state.active_plan,
-            "last_trace": self.state.last_reasoning_trace[-6:] if self.state.last_reasoning_trace else [],
+            "last_trace": (
+                self.state.last_reasoning_trace[-6:]
+                if self.state.last_reasoning_trace
+                else []
+            ),
             "last_decision": self.state.last_decision,
             "uncertainty": self.state.uncertainty,
             "recent_reflections": self.state.reflection_log[-3:],

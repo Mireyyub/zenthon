@@ -5,16 +5,16 @@ Evidence: curriculum > facts > graph > memory > LLM.
 
 from __future__ import annotations
 
+import uuid
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
-import uuid
 
-from core.logger import logger
+from brain.confidence import action_from_confidence, composite_confidence
 from core.event_bus import event_bus
-from core.persistence import write_json, read_json
-from brain.confidence import composite_confidence, action_from_confidence, label_confidence
+from core.logger import logger
+from core.persistence import read_json, write_json
 
 
 @dataclass
@@ -108,7 +108,9 @@ class ReasoningEngine:
             ans, src = curr
             candidates.append((ans, src, 0.92))
             evidence.append(
-                EvidenceItem(kind="curriculum", content=f"{src}: {ans}", weight=0.95, ref=src)
+                EvidenceItem(
+                    kind="curriculum", content=f"{src}: {ans}", weight=0.95, ref=src
+                )
             )
 
         # 2) Retrieve facts/graph/memory → evidence + candidates
@@ -167,7 +169,9 @@ class ReasoningEngine:
             "unknown": 0.4,
             "conflict": 0.3,
         }.get(source.split(":")[0] if source else "unknown", 0.5)
-        consistency = 0.9 if validation == "ok" else (0.45 if validation == "conflict" else 0.2)
+        consistency = (
+            0.9 if validation == "ok" else (0.45 if validation == "conflict" else 0.2)
+        )
         base = candidates[0][2] if candidates else 0.0
 
         conf_pack = composite_confidence(
@@ -175,9 +179,11 @@ class ReasoningEngine:
             evidence_quality=eq,
             source_reliability=src_rel,
             consistency=consistency,
-            method=source.split(":")[0]
-            if source and source != "llm"
-            else (brain_method or "unknown"),
+            method=(
+                source.split(":")[0]
+                if source and source != "llm"
+                else (brain_method or "unknown")
+            ),
             has_goal=goal is not None,
             memory_hits=len(retrieved),
             uncertainty=0.0 if validation == "ok" else 0.4,
@@ -333,8 +339,13 @@ class ReasoningEngine:
                                     kind="graph", content=line, weight=0.72, ref=rel
                                 )
                             )
-                            if any(t in q_low for t in ("nədir", "hansı", "category", "kateqor")):
-                                candidates.append((nb.get("label") or line, "graph", 0.78))
+                            if any(
+                                t in q_low
+                                for t in ("nədir", "hansı", "category", "kateqor")
+                            ):
+                                candidates.append(
+                                    (nb.get("label") or line, "graph", 0.78)
+                                )
                 except Exception:
                     pass
         except Exception:
@@ -363,7 +374,12 @@ class ReasoningEngine:
         s = (stmt or "").lower().strip()
         if not s:
             return False
-        if s.startswith("bəli") or s.startswith("xeyr") or s.startswith("yes") or s.startswith("no"):
+        if (
+            s.startswith("bəli")
+            or s.startswith("xeyr")
+            or s.startswith("yes")
+            or s.startswith("no")
+        ):
             return True
         # high token overlap
         qt = set(w for w in q_low.split() if len(w) > 2)

@@ -32,7 +32,11 @@ def bridge_smoke() -> Dict[str, Any]:
         status = runtime.start()
         with urlopen(f"{runtime.endpoint}/", timeout=3) as response:
             root = json.loads(response.read().decode("utf-8"))
-        return {"ok": status["api_running"] and root.get("name") == "Leon", "status": status, "root": root}
+        return {
+            "ok": status["api_running"] and root.get("name") == "Leon",
+            "status": status,
+            "root": root,
+        }
     finally:
         runtime.stop()
 

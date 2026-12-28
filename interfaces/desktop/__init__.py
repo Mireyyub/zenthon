@@ -1,5 +1,10 @@
 """Desktop runtime composition for the local-first Zenthon application."""
 
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from interfaces.desktop.runtime import DesktopRuntime, run_desktop
+
 __all__ = ["DesktopRuntime", "run_desktop"]
 
 

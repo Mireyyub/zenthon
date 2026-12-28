@@ -3,20 +3,16 @@ Performance Tests for Models
 Benchmark tests for model training and inference speed.
 """
 
-import os
 import time
 import unittest
+
 import numpy as np
 import torch
 
-# Add the project root to the path
-import sys
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))))
-
+from models.dl.nn.simple_nn import SimpleNN
 from models.ml.supervised.linear_regression import LinearRegression
 from models.ml.supervised.random_forest import RandomForest
 from models.ml.unsupervised.kmeans import KMeans
-from models.dl.nn.simple_nn import SimpleNN
 from training.trainers.supervised_trainer import SupervisedTrainer
 
 
@@ -44,6 +40,7 @@ class TestModelPerformance(unittest.TestCase):
         start_time = time.time()
         predictions = model.predict(X)
         prediction_time = time.time() - start_time
+        self.assertEqual(len(predictions), n_samples)
 
         # Prediction should be fast
         self.assertLess(prediction_time, 1.0)
@@ -69,6 +66,7 @@ class TestModelPerformance(unittest.TestCase):
         start_time = time.time()
         predictions = model.predict(X)
         prediction_time = time.time() - start_time
+        self.assertEqual(len(predictions), n_samples)
 
         # Prediction should be fast
         self.assertLess(prediction_time, 1.0)
@@ -93,6 +91,7 @@ class TestModelPerformance(unittest.TestCase):
         start_time = time.time()
         predictions = model.predict(X)
         prediction_time = time.time() - start_time
+        self.assertEqual(len(predictions), n_samples)
 
         # Prediction should be fast
         self.assertLess(prediction_time, 1.0)
@@ -136,6 +135,7 @@ class TestModelPerformance(unittest.TestCase):
         start_time = time.time()
         predictions = trainer.predict(X)
         prediction_time = time.time() - start_time
+        self.assertEqual(len(predictions), n_samples)
 
         # Prediction should be fast
         self.assertLess(prediction_time, 1.0)
@@ -198,7 +198,9 @@ class TestModelPerformance(unittest.TestCase):
 
         for config in model_configs:
             model = SimpleNN(**config)
-            parameter_counts.append(sum(parameter.numel() for parameter in model.parameters()))
+            parameter_counts.append(
+                sum(parameter.numel() for parameter in model.parameters())
+            )
             trainer = SupervisedTrainer(
                 model=model,
                 optimizer=torch.optim.Adam(model.parameters(), lr=0.001),
@@ -290,7 +292,9 @@ class TestModelPerformance(unittest.TestCase):
 
         # Check model size (number of parameters)
         param_count = sum(p.numel() for p in model.parameters())
-        self.assertLess(param_count, 100000)  # Should have reasonable number of parameters
+        self.assertLess(
+            param_count, 100000
+        )  # Should have reasonable number of parameters
 
 
 if __name__ == "__main__":

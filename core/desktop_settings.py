@@ -4,10 +4,9 @@ from __future__ import annotations
 
 import json
 import os
-from pathlib import Path
 import tempfile
+from pathlib import Path
 from typing import Any, Dict, Optional
-
 
 _SETTING_TYPES = {
     "data_dir": str,
@@ -55,12 +54,16 @@ def load_desktop_settings(path: Optional[Path | str] = None) -> Dict[str, Any]:
     return {}
 
 
-def save_desktop_settings(values: Dict[str, Any], path: Optional[Path | str] = None) -> Dict[str, Any]:
+def save_desktop_settings(
+    values: Dict[str, Any], path: Optional[Path | str] = None
+) -> Dict[str, Any]:
     """Atomically store the allowlisted, non-secret desktop preferences."""
     candidate = Path(path) if path else desktop_settings_path()
     payload = _preferences(values)
     candidate.parent.mkdir(parents=True, exist_ok=True)
-    fd, temporary = tempfile.mkstemp(prefix=".zenthon_", suffix=".json", dir=str(candidate.parent))
+    fd, temporary = tempfile.mkstemp(
+        prefix=".zenthon_", suffix=".json", dir=str(candidate.parent)
+    )
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as handle:
             json.dump(payload, handle, ensure_ascii=False, indent=2)
@@ -76,7 +79,9 @@ def save_desktop_settings(values: Dict[str, Any], path: Optional[Path | str] = N
     return payload
 
 
-def update_desktop_settings(values: Dict[str, Any], path: Optional[Path | str] = None) -> Dict[str, Any]:
+def update_desktop_settings(
+    values: Dict[str, Any], path: Optional[Path | str] = None
+) -> Dict[str, Any]:
     candidate = Path(path) if path else desktop_settings_path()
     merged = load_desktop_settings(candidate)
     merged.update(values)

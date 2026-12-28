@@ -3,10 +3,10 @@ SHAP Explainer Module
 SHapley Additive exPlanations (SHAP) implementation.
 """
 
+from typing import Any, Callable, Dict, List, Optional, Tuple, Union
+
 import numpy as np
 import torch
-from typing import Union, Optional, Dict, Any, List, Tuple, Callable
-from itertools import combinations
 
 from core.logger import logger
 
@@ -14,7 +14,7 @@ from core.logger import logger
 class KernelSHAP:
     """
     KernelSHAP explainer.
-    
+
     A model-agnostic explainer that uses the Shapley value concept from game theory.
     """
 
@@ -44,10 +44,9 @@ class KernelSHAP:
         self.background_data = background_data
         self.n_samples = n_samples
         self.random_state = random_state
-        self.random = np.random.RandomState(random_state)
-        logger.info(
-            f"KernelSHAP initialized: n_samples={n_samples}"
-        )
+        # NumPy exports RandomState from its compiled mtrand extension.
+        self.random = np.random.RandomState(random_state)  # pylint: disable=no-member
+        logger.info(f"KernelSHAP initialized: n_samples={n_samples}")
 
     def _get_coalition_value(
         self,
@@ -113,7 +112,9 @@ class KernelSHAP:
             # Check if the feature of interest is in the coalition
             if feature_index in coalition_features:
                 # Remove the feature from the coalition
-                coalition_without = tuple(f for f in coalition_features if f != feature_index)
+                coalition_without = tuple(
+                    f for f in coalition_features if f != feature_index
+                )
                 coalition_with = tuple(coalition_features)
 
                 # Compute marginal contribution
@@ -166,13 +167,19 @@ class KernelSHAP:
 
         # Add top features
         for i, feature_idx in enumerate(sorted_indices):
-            feature_name = self.feature_names[feature_idx] if self.feature_names else f"feature_{feature_idx}"
-            explanation["top_features"].append({
-                "feature": feature_name,
-                "index": int(feature_idx),
-                "shap_value": float(shap_values[feature_idx]),
-                "importance": float(np.abs(shap_values[feature_idx])),
-            })
+            feature_name = (
+                self.feature_names[feature_idx]
+                if self.feature_names
+                else f"feature_{feature_idx}"
+            )
+            explanation["top_features"].append(
+                {
+                    "feature": feature_name,
+                    "index": int(feature_idx),
+                    "shap_value": float(shap_values[feature_idx]),
+                    "importance": float(np.abs(shap_values[feature_idx])),
+                }
+            )
 
         # Add class information if provided
         if class_of_interest is not None:
@@ -228,7 +235,9 @@ class KernelSHAP:
                 feature_name = feature["feature"]
                 shap_value = feature["shap_value"]
                 importance = feature["importance"]
-                lines.append(f"  {feature_name:20s}: SHAP={shap_value:.4f}, |SHAP|={importance:.4f}")
+                lines.append(
+                    f"  {feature_name:20s}: SHAP={shap_value:.4f}, |SHAP|={importance:.4f}"
+                )
 
         lines.append("")
         lines.append("Interpretation:")
@@ -242,7 +251,7 @@ class KernelSHAP:
 class DeepSHAP:
     """
     DeepSHAP explainer for deep learning models.
-    
+
     An efficient implementation of SHAP for deep learning models.
     """
 
@@ -305,7 +314,6 @@ class DeepSHAP:
             probs = output
 
         # Placeholder: return random SHAP values (in practice, use proper DeepSHAP)
-        n_features = x.size(1) if x.dim() > 1 else x.size(0)
         shap_values = torch.randn_like(x).squeeze().numpy()
 
         explanation = {
@@ -318,6 +326,8 @@ class DeepSHAP:
         if class_of_interest is not None:
             explanation["class_of_interest"] = class_of_interest
 
-        logger.warning("DeepSHAP: Simplified implementation. For production, use the shap library.")
+        logger.warning(
+            "DeepSHAP: Simplified implementation. For production, use the shap library."
+        )
 
         return explanation

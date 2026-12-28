@@ -80,6 +80,7 @@ def test_v1_tasks_http():
 
 def test_v1_tools_accept_arguments_but_reject_permission_overrides():
     from fastapi.testclient import TestClient
+
     from interfaces.api.main import app
 
     client = TestClient(app)
@@ -98,8 +99,9 @@ def test_v1_tools_accept_arguments_but_reject_permission_overrides():
 
 def test_v1_runs_named_production_agent_without_leaking_instances(monkeypatch):
     from fastapi.testclient import TestClient
-    from agents.base import BaseAgent, AgentResult
+
     from agents import manager
+    from agents.base import AgentResult, BaseAgent
     from interfaces.api.main import app
 
     class LocalAgent(BaseAgent):
@@ -118,16 +120,21 @@ def test_v1_runs_named_production_agent_without_leaking_instances(monkeypatch):
         "experimental": ["experimental"],
     }
     for agent in ("react", existing.id):
-        response = client.post("/api/v1/agents/run", json={"agent": agent, "task": "ping"})
+        response = client.post(
+            "/api/v1/agents/run", json={"agent": agent, "task": "ping"}
+        )
         assert response.status_code == 200
         assert response.json()["output"] == "ping"
     assert [row["id"] for row in registry.list_agents()] == [existing.id]
-    denied = client.post("/api/v1/agents/run", json={"agent": "experimental", "task": "ping"})
+    denied = client.post(
+        "/api/v1/agents/run", json={"agent": "experimental", "task": "ping"}
+    )
     assert denied.status_code == 404
 
 
 def test_v1_retrieval_translates_limit_and_self_view_returns_body(monkeypatch):
     from fastapi.testclient import TestClient
+
     from interfaces.api.main import app
     from memory.retrieve import UnifiedRetriever
 
@@ -147,6 +154,7 @@ def test_v1_retrieval_translates_limit_and_self_view_returns_body(monkeypatch):
 
 def test_v1_and_legacy_errors_hide_internal_details(monkeypatch):
     from fastapi.testclient import TestClient
+
     from core import bootstrap
     from interfaces.api.main import app
 

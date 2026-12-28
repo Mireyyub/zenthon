@@ -2,13 +2,14 @@
 
 from __future__ import annotations
 
-from typing import Any, Callable, Dict, List, Optional
 from dataclasses import dataclass, field
+from typing import Any, Callable, Dict, List, Optional
 
 from core.logger import logger
 
-
-_RISK_LEVELS = frozenset({"read", "compute", "sandbox-write", "sandbox-execution", "agent-execution"})
+_RISK_LEVELS = frozenset(
+    {"read", "compute", "sandbox-write", "sandbox-execution", "agent-execution"}
+)
 
 
 @dataclass(frozen=True)
@@ -73,7 +74,9 @@ class ToolRegistry:
     def get(self, name: str) -> Optional[Tool]:
         return self._tools.get(name)
 
-    def call(self, name: str, *, user: str = "agent", approved: bool = False, **kwargs) -> Any:
+    def call(
+        self, name: str, *, user: str = "agent", approved: bool = False, **kwargs
+    ) -> Any:
         """Structured call path; it cannot skip the shared security gate."""
         from inspect import signature
 
@@ -93,10 +96,14 @@ class ToolRegistry:
         except TypeError as exc:
             raise ToolContractError("Missing or invalid tool argument") from exc
 
-        gate_tool(name, user=user, arg=kwargs.get("path", "[structured]"), approved=approved)
+        gate_tool(
+            name, user=user, arg=kwargs.get("path", "[structured]"), approved=approved
+        )
         return tool.func(**kwargs)
 
-    def dispatch(self, name: str, arg: str = "", *, user: str = "agent", approved: bool = False) -> Any:
+    def dispatch(
+        self, name: str, arg: str = "", *, user: str = "agent", approved: bool = False
+    ) -> Any:
         """Legacy string dispatch path with mandatory security enforcement."""
         name = (name or "").strip()
         arg = (arg or "").strip()
@@ -158,10 +165,14 @@ def _register_builtins():
     tool_registry.register("echo", _echo, "Verilən mətni qaytarır", {"text": "str"})
     tool_registry.register("get_time", _get_time, "Cari vaxtı qaytarır")
     try:
-        from tools.safe_fs import list_dir, read_file, write_file, calc, run_python
+        from tools.safe_fs import calc, list_dir, read_file, run_python, write_file
 
-        tool_registry.register("list_dir", list_dir, "Sandbox qovluğunu siyahıla", {"path": "str"})
-        tool_registry.register("read_file", read_file, "Sandbox faylını oxu", {"path": "str"})
+        tool_registry.register(
+            "list_dir", list_dir, "Sandbox qovluğunu siyahıla", {"path": "str"}
+        )
+        tool_registry.register(
+            "read_file", read_file, "Sandbox faylını oxu", {"path": "str"}
+        )
         tool_registry.register(
             "write_file",
             write_file,
@@ -169,7 +180,9 @@ def _register_builtins():
             {"path": "str", "content": "str"},
             policy=ToolPolicy(risk_level="sandbox-write", timeout_seconds=5.0),
         )
-        tool_registry.register("calc", calc, "Təhlükəsiz riyazi ifadə", {"expression": "str"})
+        tool_registry.register(
+            "calc", calc, "Təhlükəsiz riyazi ifadə", {"expression": "str"}
+        )
         tool_registry.register(
             "run_python",
             run_python,
@@ -184,7 +197,9 @@ def _register_builtins():
         from native_core import get_native_core, health_report
 
         native_core = get_native_core()
-        tool_registry.register("native_core_status", health_report, "Native core acceleration status")
+        tool_registry.register(
+            "native_core_status", health_report, "Native core acceleration status"
+        )
         tool_registry.register(
             "normalize_text",
             lambda text="": native_core.normalize_text(text).as_dict(),
@@ -207,10 +222,10 @@ def _register_builtins():
         logger.debug(f"native-core tools not loaded: {e}")
 
     try:
-        from multimodal.image_ops import image_info, process_image
         from multimodal.generate import generate_image
-        from multimodal.vision import describe_image
+        from multimodal.image_ops import image_info, process_image
         from multimodal.understand import understand_image
+        from multimodal.vision import describe_image
 
         def _img_info(path: str = "") -> Any:
             return image_info(path)
@@ -244,25 +259,37 @@ def _register_builtins():
             policy=ToolPolicy(risk_level="sandbox-write", timeout_seconds=30.0),
         )
         tool_registry.register(
-            "image_describe", _img_desc, "Ollama VLM təsvir", {"path": "str"}, production=False
+            "image_describe",
+            _img_desc,
+            "Ollama VLM təsvir",
+            {"path": "str"},
+            production=False,
         )
         tool_registry.register(
-            "image_understand", _img_understand, "Local+VLM anlama", {"path": "str"}, production=False
+            "image_understand",
+            _img_understand,
+            "Local+VLM anlama",
+            {"path": "str"},
+            production=False,
         )
     except Exception as e:
         logger.debug(f"image tools not loaded: {e}")
 
     try:
         from multimodal.audio import (
-            audio_info,
             audio_available,
-            understand_speech,
+            audio_info,
             generate_speech,
             make_tone_wav,
+            understand_speech,
         )
 
-        tool_registry.register("audio_status", lambda: audio_available(), "Audio backend status")
-        tool_registry.register("audio_info", audio_info, "WAV/audio meta", {"path": "str"})
+        tool_registry.register(
+            "audio_status", lambda: audio_available(), "Audio backend status"
+        )
+        tool_registry.register(
+            "audio_info", audio_info, "WAV/audio meta", {"path": "str"}
+        )
         tool_registry.register(
             "speech_to_text",
             understand_speech,

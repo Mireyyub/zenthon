@@ -7,7 +7,7 @@ Tasks: durable SQLite when available.
 
 from __future__ import annotations
 
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict
 
 from fastapi import APIRouter, HTTPException, Query
 
@@ -40,7 +40,8 @@ def v1_health() -> Dict[str, Any]:
 
     report = health_report()
     try:
-        from native_core import health_report as native_health, desktop_status
+        from native_core import desktop_status
+        from native_core import health_report as native_health
 
         report.setdefault("components", {})["native_core"] = native_health()
         report.setdefault("components", {})["desktop"] = desktop_status()
@@ -114,7 +115,9 @@ def v1_chat(body: ChatBody) -> Dict[str, Any]:
         from brain.orchestrator import BrainOrchestrator
         from core.config import config
 
-        orch = BrainOrchestrator(brain_name=getattr(config, "ai_name", "Leon") or "Leon")
+        orch = BrainOrchestrator(
+            brain_name=getattr(config, "ai_name", "Leon") or "Leon"
+        )
         result = orch.run(
             body.message,
             goal=body.goal,
@@ -135,7 +138,9 @@ def v1_think(body: ThinkBody) -> Dict[str, Any]:
         from brain.orchestrator import BrainOrchestrator
         from core.config import config
 
-        orch = BrainOrchestrator(brain_name=getattr(config, "ai_name", "Leon") or "Leon")
+        orch = BrainOrchestrator(
+            brain_name=getattr(config, "ai_name", "Leon") or "Leon"
+        )
         result = orch.run(
             body.query,
             goal=body.goal,
@@ -206,7 +211,9 @@ def v1_agent_run(body: AgentRunBody) -> Dict[str, Any]:
         temporary = agent is None
         if temporary:
             if body.agent not in agent_manager.list_types(production_only=True):
-                raise HTTPException(status_code=404, detail=f"agent not found: {body.agent}")
+                raise HTTPException(
+                    status_code=404, detail=f"agent not found: {body.agent}"
+                )
             agent = agent_manager.create(body.agent, allow_experimental=False)
         try:
             result = agent_manager.run(agent.id, body.task, context=body.context)
@@ -233,7 +240,9 @@ def v1_orchestrate(body: OrchestrateBody) -> Dict[str, Any]:
     try:
         from agents.unified_orchestrator import unified_orchestrator
 
-        return unified_orchestrator.run(body.task, agents=body.agents, context=body.context)
+        return unified_orchestrator.run(
+            body.task, agents=body.agents, context=body.context
+        )
     except Exception as e:
         raise_operation_error(e)
 
@@ -243,7 +252,9 @@ def v1_crew(body: CrewBody) -> Dict[str, Any]:
     try:
         from agents.crew import run_crew
 
-        tasks = [{"description": body.goal, "agent": a} for a in (body.agents or ["react"])]
+        tasks = [
+            {"description": body.goal, "agent": a} for a in (body.agents or ["react"])
+        ]
         return run_crew(body.goal, tasks, mode=body.mode)
     except Exception as e:
         raise_operation_error(e)
@@ -362,8 +373,8 @@ def v1_volumes() -> Dict[str, Any]:
 @api_v1_router.post("/teach")
 def v1_teach(body: TeachBody) -> Dict[str, Any]:
     try:
-        from curriculum import CurriculumEngine
         from core.bootstrap import save_state
+        from curriculum import CurriculumEngine
 
         eng = CurriculumEngine()
         if body.teach_volume or (body.volume_id and not body.lesson_id):
@@ -476,7 +487,7 @@ def v1_media_generate(body: MediaGenerateBody) -> Dict[str, Any]:
 @api_v1_router.post("/audio")
 def v1_audio(body: AudioBody) -> Dict[str, Any]:
     try:
-        from multimodal.audio import understand_speech, generate_speech, audio_available
+        from multimodal.audio import audio_available, generate_speech, understand_speech
 
         if body.mode == "status":
             return audio_available()

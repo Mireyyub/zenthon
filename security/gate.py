@@ -34,7 +34,12 @@ def gate_tool(
         audit_log.log(
             "tool.gate",
             user=user,
-            details={"tool": name, "risk_level": policy.risk_level, "approved": False, "denied": "approval_required"},
+            details={
+                "tool": name,
+                "risk_level": policy.risk_level,
+                "approved": False,
+                "denied": "approval_required",
+            },
             success=False,
         )
         raise ToolApprovalRequiredError(name)
@@ -60,7 +65,10 @@ def gate_tool(
 
 
 def safe_tool_call(
-    name: str, arg: str | Dict[str, Any] = "", user: str = "agent", approved: bool = False
+    name: str,
+    arg: str | Dict[str, Any] = "",
+    user: str = "agent",
+    approved: bool = False,
 ) -> Any:
     """Audit both legacy text and structured calls through the same policy gate."""
     from tools.registry import tool_registry
@@ -77,5 +85,10 @@ def safe_tool_call(
         audit_log.log("tool.call", user=user, details={"tool": name}, success=True)
         return result
     except Exception as e:
-        audit_log.log("tool.call", user=user, details={"tool": name, "error": type(e).__name__}, success=False)
+        audit_log.log(
+            "tool.call",
+            user=user,
+            details={"tool": name, "error": type(e).__name__},
+            success=False,
+        )
         raise

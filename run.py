@@ -15,7 +15,6 @@ import subprocess
 import sys
 from pathlib import Path
 
-
 ROOT = Path(__file__).resolve().parent
 VENV_DIR = ROOT / ".venv"
 REQUIREMENTS = ROOT / "requirements.txt"
@@ -36,9 +35,15 @@ def ensure_environment(optional_profiles: tuple[str, ...] = ()) -> Path:
         print("[setup] Lokal virtual mühit yaradılır...")
         subprocess.check_call([sys.executable, "-m", "venv", str(VENV_DIR)])
 
-    requirement_files = [REQUIREMENTS, *(OPTIONAL_REQUIREMENTS[name] for name in optional_profiles)]
+    requirement_files = [
+        REQUIREMENTS,
+        *(OPTIONAL_REQUIREMENTS[name] for name in optional_profiles),
+    ]
     fingerprint = hashlib.sha256(
-        b"\n".join(path.name.encode("utf-8") + b":" + path.read_bytes() for path in requirement_files)
+        b"\n".join(
+            path.name.encode("utf-8") + b":" + path.read_bytes()
+            for path in requirement_files
+        )
     ).hexdigest()
     if not STAMP.exists() or STAMP.read_text(encoding="utf-8").strip() != fingerprint:
         labels = " + ".join(("core", *optional_profiles))
@@ -53,15 +58,37 @@ def ensure_environment(optional_profiles: tuple[str, ...] = ()) -> Path:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Leon AI Platform local runner")
-    parser.add_argument("--check", action="store_true", help="Core smoke testini icra et")
+    parser.add_argument(
+        "--check", action="store_true", help="Core smoke testini icra et"
+    )
     parser.add_argument("--host", default="127.0.0.1", help="API hostu")
     parser.add_argument("--port", type=int, default=8000, help="API portu")
-    parser.add_argument("--prepare-ollama", action="store_true", help="Lokal Ollama serverini yoxla və başlat")
-    parser.add_argument("--desktop", action="store_true", help="Masaüstü tətbiqi və loopback API-ni birlikdə aç")
+    parser.add_argument(
+        "--prepare-ollama",
+        action="store_true",
+        help="Lokal Ollama serverini yoxla və başlat",
+    )
+    parser.add_argument(
+        "--desktop",
+        action="store_true",
+        help="Masaüstü tətbiqi və loopback API-ni birlikdə aç",
+    )
     parser.add_argument("--gui", action="store_true", help="Köhnə alias: --desktop")
-    parser.add_argument("--with-ml", action="store_true", help="Opsional lokal ML/training paketi quraşdır")
-    parser.add_argument("--with-vision", action="store_true", help="Opsional Pillow/OpenCV vision paketi quraşdır")
-    parser.add_argument("--with-all", action="store_true", help="Bütün opsional ML və vision paketlərini quraşdır")
+    parser.add_argument(
+        "--with-ml",
+        action="store_true",
+        help="Opsional lokal ML/training paketi quraşdır",
+    )
+    parser.add_argument(
+        "--with-vision",
+        action="store_true",
+        help="Opsional Pillow/OpenCV vision paketi quraşdır",
+    )
+    parser.add_argument(
+        "--with-all",
+        action="store_true",
+        help="Bütün opsional ML və vision paketlərini quraşdır",
+    )
     args = parser.parse_args(argv)
     profiles = []
     if args.with_all or args.with_ml:

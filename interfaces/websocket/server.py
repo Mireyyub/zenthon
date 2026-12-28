@@ -4,6 +4,7 @@ WebSocket server — Phase 4 typed events.
 Preferred path: mount on main FastAPI app via register_websocket(app).
 Standalone create_ws_app() kept for optional separate process.
 """
+
 import asyncio
 from typing import Any
 

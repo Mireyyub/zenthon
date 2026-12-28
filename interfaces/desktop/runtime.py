@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
 import ipaddress
 import threading
 import time
+from dataclasses import dataclass, field
 from typing import Any, Dict, Optional
 
 import uvicorn
@@ -33,7 +33,9 @@ class DesktopRuntime:
     startup_timeout_seconds: float = 5.0
     _server: Optional[uvicorn.Server] = field(default=None, init=False, repr=False)
     _thread: Optional[threading.Thread] = field(default=None, init=False, repr=False)
-    _startup_report: Dict[str, Any] = field(default_factory=dict, init=False, repr=False)
+    _startup_report: Dict[str, Any] = field(
+        default_factory=dict, init=False, repr=False
+    )
 
     def __post_init__(self) -> None:
         if not _is_loopback(self.host):
@@ -48,7 +50,12 @@ class DesktopRuntime:
 
     @property
     def is_running(self) -> bool:
-        return bool(self._server and self._server.started and self._thread and self._thread.is_alive())
+        return bool(
+            self._server
+            and self._server.started
+            and self._thread
+            and self._thread.is_alive()
+        )
 
     def status(self) -> Dict[str, Any]:
         return {
@@ -73,7 +80,9 @@ class DesktopRuntime:
 
         from interfaces.api.main import app
 
-        config = uvicorn.Config(app, host=self.host, port=self.port, log_level="warning", access_log=False)
+        config = uvicorn.Config(
+            app, host=self.host, port=self.port, log_level="warning", access_log=False
+        )
         self._server = uvicorn.Server(config)
         self._thread = threading.Thread(
             target=self._server.run,
@@ -120,7 +129,9 @@ class DesktopRuntime:
                     source="desktop",
                 )
             except Exception as error:
-                logger.warning(f"Desktop shutdown event could not be published: {error}")
+                logger.warning(
+                    f"Desktop shutdown event could not be published: {error}"
+                )
 
     def run_gui(self) -> None:
         try:

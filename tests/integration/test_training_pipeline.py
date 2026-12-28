@@ -4,26 +4,22 @@ Tests for the complete training workflow.
 """
 
 import os
-import unittest
-import tempfile
 import shutil
+import tempfile
+import unittest
+
 import numpy as np
 import torch
-
-# Add the project root to the path
-import sys
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))))
+from sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor
 
 from data.preprocessing.clean import DataCleaner
 from data.preprocessing.normalize import DataNormalizer
+from models.dl.nn.simple_nn import SimpleNN
 from models.ml.supervised.linear_regression import LinearRegression
 from models.ml.supervised.random_forest import RandomForest
-from sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor
-from models.dl.nn.simple_nn import SimpleNN
+from training.loss_functions.custom_losses import FocalLoss
+from training.optimizers.custom_optimizers import AdamW
 from training.trainers.supervised_trainer import SupervisedTrainer
-from training.optimizers.custom_optimizers import AdamW, SGDW
-from training.loss_functions.custom_losses import FocalLoss, ContrastiveLoss
-from training.metrics.classification_metrics import ClassificationMetrics
 
 
 class TestTrainingPipeline(unittest.TestCase):
@@ -66,7 +62,10 @@ class TestTrainingPipeline(unittest.TestCase):
     def test_classifier_metrics_and_validation(self):
         X = np.arange(12).reshape(-1, 1)
         y = (X[:, 0] >= 6).astype(int)
-        for model in (RandomForest(n_estimators=5, random_state=7), DecisionTreeClassifier()):
+        for model in (
+            RandomForest(n_estimators=5, random_state=7),
+            DecisionTreeClassifier(),
+        ):
             for metrics in (None, ["accuracy"]):
                 with self.subTest(model=type(model), metrics=metrics):
                     trainer = SupervisedTrainer(model, metrics=metrics)

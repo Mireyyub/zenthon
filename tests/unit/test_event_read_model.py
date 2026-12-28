@@ -1,15 +1,14 @@
 from __future__ import annotations
 
+import json
 from datetime import datetime
 from pathlib import Path
-
-import json
 
 import pytest
 
 
 def test_event_read_model_persists_bounded_redacted_feed(tmp_path: Path):
-    from core.event_bus import Event, EventBus
+    from core.event_bus import EventBus
     from core.event_store import EventReadModel
 
     path = tmp_path / "events.json"
@@ -41,8 +40,12 @@ def test_event_read_model_uses_cursor_and_retention(tmp_path: Path):
     from core.event_store import EventReadModel
 
     store = EventReadModel(tmp_path / "events.json", max_records=10, persist=False)
-    first = Event(name="SystemStarted", event_id="first", timestamp=datetime(2026, 1, 1))
-    second = Event(name="TaskCompleted", event_id="second", timestamp=datetime(2026, 1, 1))
+    first = Event(
+        name="SystemStarted", event_id="first", timestamp=datetime(2026, 1, 1)
+    )
+    second = Event(
+        name="TaskCompleted", event_id="second", timestamp=datetime(2026, 1, 1)
+    )
     store.record(first)
     store.record(second)
 
@@ -71,7 +74,9 @@ def test_public_payload_is_json_safe_and_cannot_be_modified_by_consumer(tmp_path
     from core.event_store import EventReadModel
 
     store = EventReadModel(tmp_path / "events.json", persist=False)
-    store.record(Event(name="TaskCompleted", payload={"confidence": float("nan"), "count": 2}))
+    store.record(
+        Event(name="TaskCompleted", payload={"confidence": float("nan"), "count": 2})
+    )
     row = store.feed()["events"][0]
     assert row["data"] == {"count": 2}
     row["data"]["query"] = "private"
@@ -106,6 +111,7 @@ def test_event_read_model_redacts_untrusted_persisted_data(tmp_path: Path):
 
 def test_native_event_feed_rejects_non_loopback_client():
     from fastapi import HTTPException
+
     from interfaces.api.main import _require_loopback
 
     class Client:
@@ -120,9 +126,13 @@ def test_native_event_feed_rejects_non_loopback_client():
 
 
 @pytest.mark.parametrize("path", ["/native-core/events", "/api/v1/native-core/events"])
-def test_native_event_feed_returns_redacted_http_projection(tmp_path, monkeypatch, path):
+def test_native_event_feed_returns_redacted_http_projection(
+    tmp_path, monkeypatch, path
+):
     from importlib import import_module
+
     from fastapi.testclient import TestClient
+
     from core.event_bus import EventBus
     from core.event_store import EventReadModel
     from interfaces.api.main import app

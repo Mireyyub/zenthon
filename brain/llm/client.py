@@ -9,10 +9,10 @@ from __future__ import annotations
 
 import json
 import time
+from dataclasses import dataclass
+from typing import Any, Dict, List, Optional
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
-from typing import Any, Dict, List, Optional
-from dataclasses import dataclass
 
 from core.logger import logger
 
@@ -60,7 +60,9 @@ class LLMClient:
     def _remember_connection_error(self, error: Exception) -> None:
         # Windows can spend several seconds refusing each localhost connection.
         # An HTTP error is a live service, so it must not trigger this backoff.
-        if isinstance(error, (URLError, TimeoutError)) and not isinstance(error, HTTPError):
+        if isinstance(error, (URLError, TimeoutError)) and not isinstance(
+            error, HTTPError
+        ):
             self._retry_at = time.monotonic() + 5.0
 
     @property
@@ -86,7 +88,9 @@ class LLMClient:
             payload = {
                 "model": model or self.config.model,
                 "messages": messages,
-                "temperature": temperature if temperature is not None else self.config.temperature,
+                "temperature": (
+                    temperature if temperature is not None else self.config.temperature
+                ),
                 "max_tokens": max_tokens or self.config.max_tokens,
                 "stream": False,
             }
@@ -98,7 +102,9 @@ class LLMClient:
             req = urllib.request.Request(url, data=data, headers=headers, method="POST")
             with urllib.request.urlopen(req, timeout=self.config.timeout) as resp:
                 body = json.loads(resp.read().decode("utf-8"))
-                content = body.get("choices", [{}])[0].get("message", {}).get("content", "")
+                content = (
+                    body.get("choices", [{}])[0].get("message", {}).get("content", "")
+                )
                 return content.strip() if content else None
 
         except Exception as e:
@@ -133,7 +139,11 @@ class LLMClient:
                 "messages": messages,
                 "stream": False,
                 "options": {
-                    "temperature": temperature if temperature is not None else self.config.temperature,
+                    "temperature": (
+                        temperature
+                        if temperature is not None
+                        else self.config.temperature
+                    ),
                     "num_predict": max_tokens or self.config.max_tokens,
                 },
             }
@@ -151,7 +161,9 @@ class LLMClient:
             logger.debug(f"LLMClient native Ollama fallback: {type(e).__name__}: {e}")
             return None
 
-    def complete(self, prompt: str, system: Optional[str] = None, **kwargs) -> Optional[str]:
+    def complete(
+        self, prompt: str, system: Optional[str] = None, **kwargs
+    ) -> Optional[str]:
         messages = []
         if system:
             messages.append({"role": "system", "content": system})
@@ -180,7 +192,9 @@ class LLMClient:
                 headers["Authorization"] = f"Bearer {self.config.api_key}"
 
             req = urllib.request.Request(url, data=data, headers=headers, method="POST")
-            with urllib.request.urlopen(req, timeout=min(60.0, self.config.timeout)) as resp:
+            with urllib.request.urlopen(
+                req, timeout=min(60.0, self.config.timeout)
+            ) as resp:
                 body = json.loads(resp.read().decode("utf-8"))
 
             if "embedding" in body and isinstance(body["embedding"], list):
@@ -251,7 +265,9 @@ def get_llm_client(force_new: bool = False) -> LLMClient:
     return _client
 
 
-def use_ollama(model: str = "llama3.2:1b", host: str = "http://localhost:11434") -> LLMClient:
+def use_ollama(
+    model: str = "llama3.2:1b", host: str = "http://localhost:11434"
+) -> LLMClient:
     global _client
     cfg = LLMConfig(
         api_key="ollama",

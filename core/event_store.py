@@ -8,14 +8,13 @@ arbitrary nested payloads.
 
 from __future__ import annotations
 
+import math
+import threading
 from dataclasses import dataclass
 from datetime import datetime, timezone
-import math
 from pathlib import Path
-import threading
-from typing import Any, Dict, List, Optional, TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, Dict, List, Optional
 
-from core.logger import logger
 from core.persistence import read_json, write_json
 
 if TYPE_CHECKING:
@@ -72,9 +71,13 @@ _SENSITIVE_KEYS = frozenset(
 def _event_severity(name: str, payload: Dict[str, Any]) -> str:
     """Classify operational state without interpreting private content."""
     normalized = name.lower()
-    if payload.get("success") is False or any(token in normalized for token in ("fail", "error", "denied")):
+    if payload.get("success") is False or any(
+        token in normalized for token in ("fail", "error", "denied")
+    ):
         return "error"
-    if any(token in normalized for token in ("warning", "paused", "fallback", "unknown")):
+    if any(
+        token in normalized for token in ("warning", "paused", "fallback", "unknown")
+    ):
         return "warning"
     return "info"
 
@@ -154,7 +157,8 @@ class EventRecord:
                 severity=str(row.get("severity") or "info"),
                 summary=str(row.get("summary") or "system event"),
                 data=data,
-                redacted_field_count=int(row.get("redacted_field_count") or 0) + additional_redactions,
+                redacted_field_count=int(row.get("redacted_field_count") or 0)
+                + additional_redactions,
             )
         except (KeyError, TypeError, ValueError):
             return None
@@ -196,7 +200,12 @@ class EventReadModel:
         raw_rows = read_json(self.path, default=[])
         if not isinstance(raw_rows, list):
             return []
-        records = [record for row in raw_rows if isinstance(row, dict) if (record := EventRecord.from_dict(row))]
+        records = [
+            record
+            for row in raw_rows
+            if isinstance(row, dict)
+            if (record := EventRecord.from_dict(row))
+        ]
         return records[-self.max_records :]
 
     def _save_locked(self) -> None:
@@ -211,7 +220,9 @@ class EventReadModel:
             self._save_locked()
         return record
 
-    def feed(self, limit: int = 50, after_event_id: Optional[str] = None) -> Dict[str, Any]:
+    def feed(
+        self, limit: int = 50, after_event_id: Optional[str] = None
+    ) -> Dict[str, Any]:
         bounded_limit = max(1, min(int(limit), 200))
         with self._lock:
             if after_event_id:

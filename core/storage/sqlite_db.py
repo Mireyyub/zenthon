@@ -164,9 +164,12 @@ class LeonSQLite:
 
     def stats(self) -> dict[str, Any]:
         c = self.conn
+
         def _count(table: str) -> int:
             try:
-                return int(c.execute(f"SELECT COUNT(*) AS n FROM {table}").fetchone()["n"])
+                return int(
+                    c.execute(f"SELECT COUNT(*) AS n FROM {table}").fetchone()["n"]
+                )
             except Exception:
                 return 0
 

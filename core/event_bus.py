@@ -7,12 +7,12 @@ Legacy publish(str, payload) unchanged.
 
 from __future__ import annotations
 
-from typing import Any, Callable, Dict, List, Optional, Union
+import threading
+import uuid
 from collections import defaultdict
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
-import threading
-import uuid
+from typing import Any, Callable, Dict, List, Optional, Union
 
 from core.logger import logger
 
@@ -64,7 +64,9 @@ def _normalize_name(event_name: EventNameLike) -> str:
 class EventBus:
     """Thread-safe event bus with a bounded, safe projection for local clients."""
 
-    def __init__(self, max_history: Optional[int] = None, read_model: Optional[Any] = None):
+    def __init__(
+        self, max_history: Optional[int] = None, read_model: Optional[Any] = None
+    ):
         from core.event_store import EventReadModel
 
         self._handlers: Dict[str, List[Handler]] = defaultdict(list)
@@ -154,7 +156,9 @@ class EventBus:
                 items = [e for e in items if e.name == n]
             return items[-limit:]
 
-    def get_public_feed(self, limit: int = 50, after_event_id: Optional[str] = None) -> Dict[str, Any]:
+    def get_public_feed(
+        self, limit: int = 50, after_event_id: Optional[str] = None
+    ) -> Dict[str, Any]:
         """Return the sanitized operational projection for GUI/API consumers."""
         return self._read_model.feed(limit=limit, after_event_id=after_event_id)
 

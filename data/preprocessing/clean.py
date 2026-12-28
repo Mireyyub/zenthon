@@ -3,9 +3,10 @@ Data Cleaning Module
 Handles missing values, duplicates, and outliers in datasets.
 """
 
+from typing import List, Optional, Union
+
 import numpy as np
 import pandas as pd
-from typing import Union, Optional, List
 
 from core.logger import logger
 
@@ -184,7 +185,9 @@ class DataCleaner:
             median = cleaned_data.median()
             mad = (cleaned_data - median).abs().median().replace(0, np.nan)
             robust_z_scores = 0.6745 * (cleaned_data - median).abs() / mad
-            cleaned_data[(z_scores > threshold) | (robust_z_scores > threshold)] = np.nan
+            cleaned_data[(z_scores > threshold) | (robust_z_scores > threshold)] = (
+                np.nan
+            )
 
         elif method == "iqr":
             Q1 = cleaned_data.quantile(0.25)
@@ -223,11 +226,18 @@ class DataCleaner:
         cleaned_data = np.asarray(data, dtype=float).copy()
 
         if method == "zscore":
-            z_scores = np.abs((cleaned_data - np.nanmean(cleaned_data, axis=0)) / np.nanstd(cleaned_data, axis=0))
+            z_scores = np.abs(
+                (cleaned_data - np.nanmean(cleaned_data, axis=0))
+                / np.nanstd(cleaned_data, axis=0)
+            )
             median = np.nanmedian(cleaned_data, axis=0)
             mad = np.nanmedian(np.abs(cleaned_data - median), axis=0)
-            robust_z_scores = 0.6745 * np.abs(cleaned_data - median) / np.where(mad == 0, np.nan, mad)
-            cleaned_data[(z_scores > threshold) | (robust_z_scores > threshold)] = np.nan
+            robust_z_scores = (
+                0.6745 * np.abs(cleaned_data - median) / np.where(mad == 0, np.nan, mad)
+            )
+            cleaned_data[(z_scores > threshold) | (robust_z_scores > threshold)] = (
+                np.nan
+            )
 
         elif method == "iqr":
             Q1 = np.nanpercentile(cleaned_data, 25, axis=0)
@@ -237,7 +247,9 @@ class DataCleaner:
             upper_bound = Q3 + 1.5 * IQR
             median = np.nanmedian(cleaned_data, axis=0)
             mad = np.nanmedian(np.abs(cleaned_data - median), axis=0)
-            robust_z_scores = 0.6745 * np.abs(cleaned_data - median) / np.where(mad == 0, np.nan, mad)
+            robust_z_scores = (
+                0.6745 * np.abs(cleaned_data - median) / np.where(mad == 0, np.nan, mad)
+            )
             iqr_mask = (cleaned_data < lower_bound) | (cleaned_data > upper_bound)
             cleaned_data[iqr_mask | (robust_z_scores > threshold)] = np.nan
 

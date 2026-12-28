@@ -74,8 +74,7 @@ class LLMProvider(ABC):
         temperature: Optional[float] = None,
         max_tokens: Optional[int] = None,
         model: Optional[str] = None,
-    ) -> LLMCompletion:
-        ...
+    ) -> LLMCompletion: ...
 
     @abstractmethod
     def chat(
@@ -85,8 +84,7 @@ class LLMProvider(ABC):
         temperature: Optional[float] = None,
         max_tokens: Optional[int] = None,
         model: Optional[str] = None,
-    ) -> LLMCompletion:
-        ...
+    ) -> LLMCompletion: ...
 
     def embed(self, text: str, model: Optional[str] = None) -> Optional[List[float]]:
         """Optional; return None if provider has no embeddings."""
@@ -96,8 +94,7 @@ class LLMProvider(ABC):
         return []
 
     @abstractmethod
-    def health(self) -> LLMHealth:
-        ...
+    def health(self) -> LLMHealth: ...
 
     @property
     def is_available(self) -> bool:
@@ -115,7 +112,12 @@ def _normalize_messages(
         if isinstance(m, LLMMessage):
             out.append({"role": m.role, "content": m.content})
         elif isinstance(m, dict):
-            out.append({"role": str(m.get("role", "user")), "content": str(m.get("content", ""))})
+            out.append(
+                {
+                    "role": str(m.get("role", "user")),
+                    "content": str(m.get("content", "")),
+                }
+            )
     return out
 
 

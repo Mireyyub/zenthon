@@ -67,7 +67,10 @@ except Exception as _ws_err:  # pragma: no cover
 
 
 def _default_host() -> str:
-    return os.getenv("LEON_API_HOST", os.getenv("ZENTHON_API_HOST", "127.0.0.1")).strip() or "127.0.0.1"
+    return (
+        os.getenv("LEON_API_HOST", os.getenv("ZENTHON_API_HOST", "127.0.0.1")).strip()
+        or "127.0.0.1"
+    )
 
 
 def _default_port() -> int:
@@ -215,7 +218,10 @@ def _require_loopback(request: Request) -> None:
         pass
     raise HTTPException(
         status_code=403,
-        detail={"code": "LOCAL_ONLY", "message": "This desktop event feed accepts loopback clients only."},
+        detail={
+            "code": "LOCAL_ONLY",
+            "message": "This desktop event feed accepts loopback clients only.",
+        },
     )
 
 
@@ -239,7 +245,9 @@ def think(req: ThinkRequest) -> Dict[str, Any]:
         from brain.orchestrator import BrainOrchestrator
         from core.config import config
 
-        orch = BrainOrchestrator(brain_name=getattr(config, "ai_name", "Leon") or "Leon")
+        orch = BrainOrchestrator(
+            brain_name=getattr(config, "ai_name", "Leon") or "Leon"
+        )
         result = orch.run(
             req.query,
             goal=req.goal,
@@ -286,7 +294,9 @@ def crew_endpoint(req: CrewRequest) -> Dict[str, Any]:
     try:
         from agents.crew import run_crew
 
-        tasks = [{"description": req.goal, "agent": a} for a in (req.agents or ["react"])]
+        tasks = [
+            {"description": req.goal, "agent": a} for a in (req.agents or ["react"])
+        ]
         return run_crew(req.goal, tasks, mode=req.mode)
     except Exception as e:
         _raise_operation_error(e)
@@ -297,7 +307,9 @@ def orchestrate_endpoint(req: OrchestrateRequest) -> Dict[str, Any]:
     try:
         from agents.unified_orchestrator import unified_orchestrator
 
-        return unified_orchestrator.run(req.task, agents=req.agents, context=req.context)
+        return unified_orchestrator.run(
+            req.task, agents=req.agents, context=req.context
+        )
     except Exception as e:
         _raise_operation_error(e)
 
@@ -330,8 +342,8 @@ def reason(req: ReasonRequest) -> Dict[str, Any]:
 @app.post("/teach")
 def teach(req: TeachRequest) -> Dict[str, Any]:
     try:
-        from curriculum import CurriculumEngine
         from core.bootstrap import save_state
+        from curriculum import CurriculumEngine
 
         eng = CurriculumEngine()
         if req.teach_volume or (req.volume_id and not req.lesson_id):
@@ -382,7 +394,11 @@ def media_generate(req: ImageGenerateRequest) -> Dict[str, Any]:
         from multimodal.generate import generate_image
 
         return generate_image(
-            req.prompt, width=req.width, height=req.height, style=req.style, seed=req.seed
+            req.prompt,
+            width=req.width,
+            height=req.height,
+            style=req.style,
+            seed=req.seed,
         )
     except Exception as e:
         _raise_operation_error(e)
@@ -391,7 +407,7 @@ def media_generate(req: ImageGenerateRequest) -> Dict[str, Any]:
 @app.post("/audio")
 def audio_endpoint(req: SpeechRequest) -> Dict[str, Any]:
     try:
-        from multimodal.audio import understand_speech, generate_speech, audio_available
+        from multimodal.audio import audio_available, generate_speech, understand_speech
 
         if req.mode == "status":
             return audio_available()

@@ -3,21 +3,16 @@ Unit Tests for Core Module
 Tests for config, logger, and kernel components.
 """
 
-import os
 import importlib
-from pathlib import Path
-import unittest
-import tempfile
+import os
 import shutil
+import tempfile
+import unittest
 from unittest.mock import patch
 
-# Add the project root to the path
-import sys
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))))
-
-from core.config import SystemConfig, PathConfig, ModelConfig, TrainingConfig
-from core.logger import AILogger
+from core.config import ModelConfig, PathConfig, SystemConfig, TrainingConfig
 from core.kernel import SystemKernel
+from core.logger import AILogger
 
 
 class TestPathConfig(unittest.TestCase):
@@ -38,9 +33,15 @@ class TestPathConfig(unittest.TestCase):
         """Test default path configuration."""
         config = PathConfig()
         self.assertTrue(os.path.isabs(config.base_dir))
-        self.assertTrue(os.fspath(config.data_dir).startswith(os.fspath(config.base_dir)))
-        self.assertTrue(os.fspath(config.models_dir).startswith(os.fspath(config.base_dir)))
-        self.assertTrue(os.fspath(config.logs_dir).startswith(os.fspath(config.base_dir)))
+        self.assertTrue(
+            os.fspath(config.data_dir).startswith(os.fspath(config.base_dir))
+        )
+        self.assertTrue(
+            os.fspath(config.models_dir).startswith(os.fspath(config.base_dir))
+        )
+        self.assertTrue(
+            os.fspath(config.logs_dir).startswith(os.fspath(config.base_dir))
+        )
 
     def test_custom_base_dir(self):
         """Test custom base directory."""
@@ -146,7 +147,9 @@ class TestAILogger(unittest.TestCase):
 
     def test_stale_file_handler_is_removed_before_next_log(self):
         stale_dir = tempfile.mkdtemp()
-        stale = AILogger(name="AI_System_stale_handler", log_dir=stale_dir, verbose=False)
+        stale = AILogger(
+            name="AI_System_stale_handler", log_dir=stale_dir, verbose=False
+        )
         stale.info("before cleanup")
         # Release Windows file locks but leave the stale handler registered.
         for handler in stale.logger.handlers:
@@ -169,9 +172,10 @@ class TestSystemKernel(unittest.TestCase):
     def test_get_system_resources(self):
         """Test getting system resources."""
         kernel_module = importlib.import_module("core.kernel")
-        with patch.object(kernel_module, "psutil") as mock_psutil, patch.object(
-            kernel_module, "GPUtil"
-        ) as mock_gputil:
+        with (
+            patch.object(kernel_module, "psutil") as mock_psutil,
+            patch.object(kernel_module, "GPUtil") as mock_gputil,
+        ):
             mock_psutil.virtual_memory.return_value = type(
                 "obj",
                 (object,),

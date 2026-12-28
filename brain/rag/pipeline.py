@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from core.logger import logger
-from core.persistence import write_json, read_json
+from core.persistence import read_json, write_json
 
 
 @dataclass
@@ -89,9 +89,9 @@ class TextChunker:
                 continue
             if current_len + len(sent) > self.chunk_size and current:
                 chunk_text = " ".join(current)
-                cid = hashlib.md5(f"{doc_id}:{len(chunks)}:{chunk_text[:40]}".encode()).hexdigest()[
-                    :12
-                ]
+                cid = hashlib.md5(
+                    f"{doc_id}:{len(chunks)}:{chunk_text[:40]}".encode()
+                ).hexdigest()[:12]
                 chunks.append(
                     Chunk(
                         chunk_id=cid,
@@ -109,7 +109,9 @@ class TextChunker:
                 current_len += len(sent)
         if current:
             chunk_text = " ".join(current)
-            cid = hashlib.md5(f"{doc_id}:{len(chunks)}:{chunk_text[:40]}".encode()).hexdigest()[:12]
+            cid = hashlib.md5(
+                f"{doc_id}:{len(chunks)}:{chunk_text[:40]}".encode()
+            ).hexdigest()[:12]
             chunks.append(
                 Chunk(
                     chunk_id=cid,
@@ -155,7 +157,9 @@ class RAGPipeline:
         q_words = set(re.findall(r"[\wəıöüğçş]{3,}", query.lower()))
         scored: List[Chunk] = []
         for ch in self._chunks:
-            kw = set(ch.keywords) | set(re.findall(r"[\wəıöüğçş]{3,}", ch.content.lower()))
+            kw = set(ch.keywords) | set(
+                re.findall(r"[\wəıöüğçş]{3,}", ch.content.lower())
+            )
             # Exact matching alone misses common Azerbaijani inflections such
             # as "meyvə" → "meyvədir".  Permit only a bounded prefix match so
             # short terms do not create noisy retrievals.
@@ -167,7 +171,10 @@ class RAGPipeline:
                     or (
                         len(query_word) >= 4
                         and len(candidate) >= 4
-                        and (candidate.startswith(query_word) or query_word.startswith(candidate))
+                        and (
+                            candidate.startswith(query_word)
+                            or query_word.startswith(candidate)
+                        )
                     )
                     for candidate in kw
                 )
@@ -183,7 +190,9 @@ class RAGPipeline:
             chunks=top, combined_text=combined, sources=sources, total_chunks=len(top)
         )
 
-    def query(self, question: str, top_k: int = 5, generate: bool = False) -> Dict[str, Any]:
+    def query(
+        self, question: str, top_k: int = 5, generate: bool = False
+    ) -> Dict[str, Any]:
         ctx = self.retrieve(question, top_k=top_k)
         answer = None
         meta: Dict[str, Any] = {}
@@ -241,7 +250,11 @@ class RAGPipeline:
         data = read_json(self._index_path, default={})
         if not isinstance(data, dict):
             return 0
-        self._chunks = [Chunk.from_dict(c) for c in (data.get("chunks") or []) if isinstance(c, dict)]
+        self._chunks = [
+            Chunk.from_dict(c)
+            for c in (data.get("chunks") or [])
+            if isinstance(c, dict)
+        ]
         docs_raw = data.get("docs") or {}
         self._docs = {}
         for did, d in docs_raw.items():

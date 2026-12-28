@@ -16,7 +16,9 @@ def test_leon_desktop_importable():
 def test_zenthon_desktop_delegates():
     import zenthon_desktop
 
-    assert zenthon_desktop.run_desktop is not None or hasattr(zenthon_desktop, "__file__")
+    assert zenthon_desktop.run_desktop is not None or hasattr(
+        zenthon_desktop, "__file__"
+    )
 
 
 def test_packaging_files_present():
@@ -29,14 +31,18 @@ def test_packaging_files_present():
 
 
 def test_nsi_not_force_startup():
-    text = (ROOT / "windows" / "Zenthon.nsi").read_text(encoding="utf-8", errors="ignore")
+    text = (ROOT / "windows" / "Zenthon.nsi").read_text(
+        encoding="utf-8", errors="ignore"
+    )
     # Startup section should be optional (/o)
     assert "SecStartup" in text
     assert "/o" in text or "optional" in text.lower()
 
 
 def test_build_script_packages_desktop_and_runs_smoke_modes():
-    text = (ROOT / "scripts" / "build_windows.ps1").read_text(encoding="utf-8", errors="ignore")
+    text = (ROOT / "scripts" / "build_windows.ps1").read_text(
+        encoding="utf-8", errors="ignore"
+    )
     assert "zenthon_desktop.py" in text
     assert "--smoke" in text and "--bridge-smoke" in text
     assert "Leon-API.cmd" in text

@@ -26,7 +26,9 @@ class AILogger:
     ):
         self.name = name
         self.log_dir = log_dir or config.path.logs_dir
-        self.log_file = log_file or f"{self.name}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log"
+        self.log_file = (
+            log_file or f"{self.name}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log"
+        )
         self.level = level or config.log_level
 
         # Create log directory if it doesn't exist
@@ -42,11 +44,15 @@ class AILogger:
         # Create formatter
         formatter = logging.Formatter(
             "[%(asctime)s] [%(levelname)s] [%(name)s] - %(message)s",
-            datefmt="%Y-%m-%d %H:%M:%S"
+            datefmt="%Y-%m-%d %H:%M:%S",
         )
 
         # Console handler
-        if verbose and not any(isinstance(handler, logging.StreamHandler) and not isinstance(handler, logging.FileHandler) for handler in self.logger.handlers):
+        if verbose and not any(
+            isinstance(handler, logging.StreamHandler)
+            and not isinstance(handler, logging.FileHandler)
+            for handler in self.logger.handlers
+        ):
             console_handler = logging.StreamHandler(sys.stdout)
             console_handler.setFormatter(formatter)
             self.logger.addHandler(console_handler)
@@ -55,7 +61,8 @@ class AILogger:
         file_path = os.path.join(self.log_dir, self.log_file)
         absolute_path = os.path.abspath(file_path)
         if not any(
-            isinstance(handler, logging.FileHandler) and handler.baseFilename == absolute_path
+            isinstance(handler, logging.FileHandler)
+            and handler.baseFilename == absolute_path
             for handler in self.logger.handlers
         ):
             file_handler = logging.FileHandler(file_path)

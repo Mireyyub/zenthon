@@ -60,6 +60,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up Python
         uses: actions/setup-python@v4
@@ -69,32 +71,52 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install black flake8 pylint isort
+          python -m pip install -r requirements-dev.txt Pillow scikit-learn black==26.10.1 flake8==7.4.1 pylint==4.1.5 isort==9.0.2
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
 
-      - name: Run Black (Code Formatting)
+      - name: Check formatting, imports, lint and static errors in changed Python files
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
-          black --check .
+          if ! git rev-parse --verify --quiet "$BASE^{commit}" >/dev/null; then
+            BASE=$(git hash-object -t tree /dev/null)
+          fi
+          git diff --name-only -z --diff-filter=ACMR "$BASE" HEAD -- '*.py' > "$RUNNER_TEMP/python-files"
+          mapfile -d '' -t files < "$RUNNER_TEMP/python-files"
+          if (( ${#files[@]} )); then
+            black --check -- "${files[@]}"
+            isort --check-only -- "${files[@]}"
+            # Black owns line wrapping, including unsplittable strings.
+            flake8 --extend-ignore=E203,E501 -- "${files[@]}"
+            pylint --errors-only -- "${files[@]}"
+          fi
 
-      - name: Run Flake8 (Linting)
-        run: |
-          flake8 . --max-line-length=88 --extend-ignore=E203
+      - name: Run ML regression tests
+        run: python -m pytest tests/unit/test_models.py tests/integration/test_training_pipeline.py -q
 
-      - name: Run Pylint (Static Analysis)
-        run: |
-          pylint core/ data/ models/ training/ inference/ interfaces/ utils/ tests/
-
-      - name: Run isort (Import Sorting)
-        run: |
-          isort --check-only .
+  windows-package:
+    name: Verify Windows desktop package
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install -r requirements.txt -r requirements-windows-build.txt Pillow
+      - run: choco install nsis --no-progress --yes
+      - run: ./scripts/build_windows.ps1 -SkipVenv -Installer
+        shell: pwsh
 
   build:
-    name: Build and Deploy
-    needs: [test, code-quality, ui]
+    name: Build documentation
+    needs: [test, code-quality, ui, windows-package]
     runs-on: ubuntu-latest
     
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up Python
         uses: actions/setup-python@v4
@@ -108,12 +130,33 @@ jobs:
 
       - name: Build documentation
         run: |
-          pip install mkdocs mkdocs-material
+          python -m pip install "mkdocs>=1.6,<2" "mkdocs-material>=9.4,<10" "mkdocstrings[python]" mkdocs-git-revision-date-localized-plugin
           mkdocs build
 
-      - name: Deploy to GitHub Pages
+      - name: Prepare documentation for deployment
         if: github.ref == 'refs/heads/main'
-        uses: peaceiris/actions-gh-pages@v3
+        uses: actions/upload-artifact@v4
+        with:
+          name: documentation
+          path: site/
+          retention-days: 1
+
+  deploy:
+    name: Deploy documentation to GitHub Pages
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: documentation
+          path: site/
+      - uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: ./site

@@ -73,16 +73,18 @@ class Sandbox:
             raise SecurityError(f"Sandbox timeout ({self.timeout}s)")
 
         try:
-            old = signal.signal(signal.SIGALRM, _handler)
-            signal.alarm(self.timeout)
-            try:
-                return func(*args, **kwargs)
-            finally:
-                signal.alarm(0)
-                signal.signal(signal.SIGALRM, old)
-        except AttributeError:
+            # POSIX only. Import separately so a task's own exception is never retried.
+            from signal import SIGALRM, alarm
+        except ImportError:
             logger.debug("Sandbox: SIGALRM not available")
             return func(*args, **kwargs)
+        old = signal.signal(SIGALRM, _handler)
+        try:
+            alarm(self.timeout)
+            return func(*args, **kwargs)
+        finally:
+            alarm(0)
+            signal.signal(SIGALRM, old)
 
     def check_code(self, code: str) -> None:
         low = code or ""

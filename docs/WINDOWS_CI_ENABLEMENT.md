@@ -1,42 +1,17 @@
-# Windows CI Enablement Note
+# Windows desktop CI
 
-The currently authenticated repository automation identity can create feature branches and pull requests, but it **cannot write to `.github/workflows/`**. The Windows package job therefore remains deliberately outside pull request [#2](https://github.com/Mireyyub/zenthon/pull/2), rather than being presented as CI that has already run.
+The [CI workflow](../.github/workflows/ci-cd.yml) builds the desktop application on a Windows runner with Python 3.11, the core dependencies, Pillow, PyInstaller and NSIS. The build script runs both checks on the packaged executable before creating the installer.
 
-After a maintainer grants an identity with the GitHub `workflows` permission, add the following job under `jobs:` in `.github/workflows/ci-cd.yml`. It builds the full Windows release profile, runs the packaged core and loopback bridge smoke checks, and uploads only the resulting installer artifact.
+- `Zenthon.exe --smoke` checks startup, reasoning, curriculum loading and persistence.
+- `Zenthon.exe --bridge-smoke` opens a temporary loopback port, reads the API root and shuts down the server.
 
-```yaml
-windows-package:
-  name: Windows Desktop Package
-  needs: [test]
-  runs-on: windows-latest
-  steps:
-    - name: Checkout repository
-      uses: actions/checkout@v4
+To repeat this build on Windows with NSIS installed, run these commands from the repository root in PowerShell.
 
-    - name: Set up Python 3.11
-      uses: actions/setup-python@v5
-      with:
-        python-version: "3.11"
-
-    - name: Install NSIS
-      run: choco install nsis --no-progress --yes
-
-    - name: Build installer and run packaged smoke checks
-      shell: pwsh
-      run: ./scripts/build_windows.ps1 -Installer
-
-    - name: Upload Windows installer
-      uses: actions/upload-artifact@v4
-      with:
-        name: Zenthon-Setup-Windows
-        path: dist/Zenthon-Setup.exe
-        if-no-files-found: error
+```powershell
+py -3.11 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt -r requirements-windows-build.txt Pillow
+.\scripts\build_windows.ps1 -SkipVenv -Installer
 ```
 
-| Release control | Behaviour |
-|---|---|
-| Build input | `requirements-full.txt` plus the PyInstaller build requirements |
-| Executable validation | `Zenthon.exe --smoke` validates the canonical core path without showing a GUI |
-| Bridge validation | `Zenthon.exe --bridge-smoke` opens a dynamically allocated loopback API port, calls the root endpoint, and stops it cleanly |
-| Installer output | `dist/Zenthon-Setup.exe` is uploaded only after the two smoke steps succeed |
-| Remaining manual gate | A real Windows 11 system must still check installer UI, first-run profile UI, uninstall behaviour, and organisation-specific code-signing or allowlist rules |
+The installer is written to `dist\Zenthon-Setup.exe`. Use the [full build](PACKAGING.md) for optional training and OpenCV dependencies. CI does not sign the executable or install it on a user's machine. Check setup, shortcuts, first launch, uninstallation and any signing requirements before release.

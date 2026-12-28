@@ -22,6 +22,7 @@ def test_native_core_status_discloses_python_fallback_without_binary():
 def test_operation_error_preserves_security_code():
     import pytest
     from fastapi import HTTPException
+
     from core.exceptions import SecurityError
     from interfaces.api.main import _raise_operation_error
 

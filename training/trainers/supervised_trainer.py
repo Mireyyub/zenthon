@@ -5,24 +5,25 @@ Provides training utilities for supervised learning models.
 
 import os
 import time
+from typing import Callable, Dict, List, Optional, Union
+
 import numpy as np
 import torch
 import torch.nn as nn
 import torch.optim as optim
-from torch.utils.data import DataLoader, TensorDataset
-from typing import Optional, Dict, Any, List, Callable, Union
 from sklearn.base import BaseEstimator, is_classifier
 from sklearn.metrics import accuracy_score, mean_squared_error
+from torch.utils.data import DataLoader, TensorDataset
 
-from core.logger import logger
 from core.config import config
 from core.kernel import kernel
+from core.logger import logger
 
 
 class SupervisedTrainer:
     """
     Trainer for supervised learning models.
-    
+
     Supports both scikit-learn style models and PyTorch models.
     """
 
@@ -59,14 +60,17 @@ class SupervisedTrainer:
             self.is_classification = is_classifier(model)
         else:
             # Local estimators such as RandomForest do not inherit BaseEstimator.
-            self.is_classification = (
-                getattr(model, "_estimator_type", None) == "classifier"
-                or callable(getattr(model, "predict_proba", None))
-            )
+            self.is_classification = getattr(
+                model, "_estimator_type", None
+            ) == "classifier" or callable(getattr(model, "predict_proba", None))
         self.metrics = metrics or (["accuracy"] if self.is_classification else ["mse"])
         if not self.is_classification and "accuracy" in self.metrics:
-            logger.warning("Accuracy is not defined for continuous regression targets; using mse.")
-            self.metrics = [metric for metric in self.metrics if metric != "accuracy"] or ["mse"]
+            logger.warning(
+                "Accuracy is not defined for continuous regression targets; using mse."
+            )
+            self.metrics = [
+                metric for metric in self.metrics if metric != "accuracy"
+            ] or ["mse"]
         self.history = {
             "loss": [],
             "val_loss": [],
@@ -78,7 +82,9 @@ class SupervisedTrainer:
         if self.is_pytorch:
             self.model.to(self.device)
             if optimizer is None:
-                self.optimizer = optim.Adam(model.parameters(), lr=config.model.learning_rate)
+                self.optimizer = optim.Adam(
+                    model.parameters(), lr=config.model.learning_rate
+                )
             if criterion is None:
                 # Default to CrossEntropyLoss for classification, MSE for regression
                 if self.is_classification:
@@ -171,7 +177,11 @@ class SupervisedTrainer:
 
                 # Evaluate on training data
                 train_report = self._evaluate(train_loader, training=True)
-                train_metrics = {name: value for name, value in train_report.items() if name != "loss"}
+                train_metrics = {
+                    name: value
+                    for name, value in train_report.items()
+                    if name != "loss"
+                }
                 for metric_name, metric_value in train_metrics.items():
                     self.history[metric_name].append(metric_value)
 
@@ -365,13 +375,14 @@ class SupervisedTrainer:
         if filepath is None:
             filepath = os.path.join(
                 config.path.saved_models_dir,
-                f"model_{time.strftime('%Y%m%d_%H%M%S')}.pt"
+                f"model_{time.strftime('%Y%m%d_%H%M%S')}.pt",
             )
 
         if self.is_pytorch:
             torch.save(self.model.state_dict(), filepath)
         else:
             import joblib
+
             joblib.dump(self.model, filepath)
 
         logger.info(f"Model saved to {filepath}")
@@ -388,6 +399,7 @@ class SupervisedTrainer:
             self.model.to(self.device)
         else:
             import joblib
+
             self.model = joblib.load(filepath)
 
         logger.info(f"Model loaded from {filepath}")

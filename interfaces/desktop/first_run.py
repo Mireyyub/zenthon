@@ -2,13 +2,17 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 import os
 import platform
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Dict, Optional
 
-from core.desktop_settings import desktop_settings_path, load_desktop_settings, update_desktop_settings
+from core.desktop_settings import (
+    desktop_settings_path,
+    load_desktop_settings,
+    update_desktop_settings,
+)
 
 
 @dataclass(frozen=True)
@@ -38,7 +42,10 @@ class HardwareProfile:
 
             cuda_available = bool(torch.cuda.is_available())
             if cuda_available:
-                gpu_names = tuple(torch.cuda.get_device_name(index) for index in range(torch.cuda.device_count()))
+                gpu_names = tuple(
+                    torch.cuda.get_device_name(index)
+                    for index in range(torch.cuda.device_count())
+                )
         except Exception:
             pass
 
@@ -81,14 +88,20 @@ class FirstRunProfile:
     profile_version: int = 1
 
     @classmethod
-    def from_settings(cls, settings: Dict[str, Any], hardware: HardwareProfile) -> "FirstRunProfile":
+    def from_settings(
+        cls, settings: Dict[str, Any], hardware: HardwareProfile
+    ) -> "FirstRunProfile":
         from core.config import config
 
         local_model = config.llm.model if config.llm.provider == "ollama" else ""
         return cls(
             data_dir=str(settings.get("data_dir") or config.path.data_dir),
-            model=str(settings.get("model") or local_model or hardware.recommended_model),
-            performance_mode=str(settings.get("performance_mode") or hardware.recommended_mode),
+            model=str(
+                settings.get("model") or local_model or hardware.recommended_model
+            ),
+            performance_mode=str(
+                settings.get("performance_mode") or hardware.recommended_mode
+            ),
             voice_consent=bool(settings.get("voice_consent", False)),
             event_persist=bool(settings.get("event_persist", True)),
             first_run_complete=bool(settings.get("first_run_complete", False)),
@@ -111,13 +124,17 @@ class FirstRunService:
     """Persist first-run choices and update the active local configuration safely."""
 
     def __init__(self, settings_path: Optional[Path | str] = None):
-        self.settings_path = Path(settings_path) if settings_path else desktop_settings_path()
+        self.settings_path = (
+            Path(settings_path) if settings_path else desktop_settings_path()
+        )
 
     def hardware(self) -> HardwareProfile:
         return HardwareProfile.detect()
 
     def current_profile(self) -> FirstRunProfile:
-        return FirstRunProfile.from_settings(load_desktop_settings(self.settings_path), self.hardware())
+        return FirstRunProfile.from_settings(
+            load_desktop_settings(self.settings_path), self.hardware()
+        )
 
     def should_show(self) -> bool:
         return not self.current_profile().first_run_complete
@@ -168,6 +185,7 @@ def model_health(timeout_seconds: float = 3.0) -> Dict[str, Any]:
     """List installed local models without loading one or changing the shared client."""
     try:
         import httpx
+
         from core.config import config
 
         llm = config.llm
@@ -195,6 +213,11 @@ def model_health(timeout_seconds: float = 3.0) -> Dict[str, Any]:
         )
         response.raise_for_status()
         models = [item["name"] for item in response.json()["models"]]
-        return {"provider": "ollama", "reachable": True, "model": llm.model, "models": models}
+        return {
+            "provider": "ollama",
+            "reachable": True,
+            "model": llm.model,
+            "models": models,
+        }
     except Exception as error:
         return {"reachable": False, "error": f"{type(error).__name__}: {error}"}

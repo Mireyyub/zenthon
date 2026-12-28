@@ -101,8 +101,16 @@ class TaskRepository:
                 task.title,
                 task.goal,
                 task.action,
-                task.status.value if hasattr(task.status, "value") else str(task.status),
-                task.priority.value if hasattr(task.priority, "value") else str(task.priority),
+                (
+                    task.status.value
+                    if hasattr(task.status, "value")
+                    else str(task.status)
+                ),
+                (
+                    task.priority.value
+                    if hasattr(task.priority, "value")
+                    else str(task.priority)
+                ),
                 _dumps(task.params),
                 _dumps(task.result.to_dict() if task.result else None),
                 task.error,
@@ -120,19 +128,31 @@ class TaskRepository:
         return task
 
     def get(self, task_id: str) -> Optional[Task]:
-        row = self._conn().execute("SELECT * FROM tasks WHERE id=?", (task_id,)).fetchone()
+        row = (
+            self._conn()
+            .execute("SELECT * FROM tasks WHERE id=?", (task_id,))
+            .fetchone()
+        )
         return _row_to_task(row) if row else None
 
     def list(self, limit: int = 50, status: Optional[str] = None) -> List[Task]:
         if status:
-            rows = self._conn().execute(
-                "SELECT * FROM tasks WHERE status=? ORDER BY created_at DESC LIMIT ?",
-                (status, limit),
-            ).fetchall()
+            rows = (
+                self._conn()
+                .execute(
+                    "SELECT * FROM tasks WHERE status=? ORDER BY created_at DESC LIMIT ?",
+                    (status, limit),
+                )
+                .fetchall()
+            )
         else:
-            rows = self._conn().execute(
-                "SELECT * FROM tasks ORDER BY created_at DESC LIMIT ?", (limit,)
-            ).fetchall()
+            rows = (
+                self._conn()
+                .execute(
+                    "SELECT * FROM tasks ORDER BY created_at DESC LIMIT ?", (limit,)
+                )
+                .fetchall()
+            )
         return [_row_to_task(r) for r in rows]
 
     def create(

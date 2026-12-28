@@ -4,7 +4,9 @@ from evaluation.metrics import EvaluationMetrics
 
 
 def test_keyword_coverage():
-    s = EvaluationMetrics.keyword_coverage("süni intellekt öyrənir", ["intellekt", "öyrən"])
+    s = EvaluationMetrics.keyword_coverage(
+        "süni intellekt öyrənir", ["intellekt", "öyrən"]
+    )
     assert s == 1.0
 
 
@@ -40,6 +42,7 @@ def test_brain_state():
 
 def test_offline_template_is_not_model_evidence(monkeypatch):
     from types import SimpleNamespace
+
     from brain.reasoning.engine import ReasoningEngine
 
     engine = ReasoningEngine(persist_traces=False)
