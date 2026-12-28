@@ -3,20 +3,16 @@ Performance Tests for Models
 Benchmark tests for model training and inference speed.
 """
 
-import os
 import time
 import unittest
+
 import numpy as np
 import torch
 
-# Add the project root to the path
-import sys
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))))
-
+from models.dl.nn.simple_nn import SimpleNN
 from models.ml.supervised.linear_regression import LinearRegression
 from models.ml.supervised.random_forest import RandomForest
 from models.ml.unsupervised.kmeans import KMeans
-from models.dl.nn.simple_nn import SimpleNN
 from training.trainers.supervised_trainer import SupervisedTrainer
 
 
@@ -44,6 +40,7 @@ class TestModelPerformance(unittest.TestCase):
         start_time = time.time()
         predictions = model.predict(X)
         prediction_time = time.time() - start_time
+        self.assertEqual(len(predictions), n_samples)
 
         # Prediction should be fast
         self.assertLess(prediction_time, 1.0)
@@ -69,6 +66,7 @@ class TestModelPerformance(unittest.TestCase):
         start_time = time.time()
         predictions = model.predict(X)
         prediction_time = time.time() - start_time
+        self.assertEqual(len(predictions), n_samples)
 
         # Prediction should be fast
         self.assertLess(prediction_time, 1.0)
@@ -93,6 +91,7 @@ class TestModelPerformance(unittest.TestCase):
         start_time = time.time()
         predictions = model.predict(X)
         prediction_time = time.time() - start_time
+        self.assertEqual(len(predictions), n_samples)
 
         # Prediction should be fast
         self.assertLess(prediction_time, 1.0)
@@ -136,6 +135,7 @@ class TestModelPerformance(unittest.TestCase):
         start_time = time.time()
         predictions = trainer.predict(X)
         prediction_time = time.time() - start_time
+        self.assertEqual(len(predictions), n_samples)
 
         # Prediction should be fast
         self.assertLess(prediction_time, 1.0)
@@ -194,9 +194,13 @@ class TestModelPerformance(unittest.TestCase):
             {"input_size": 10, "hidden_sizes": [128, 64, 32], "output_size": 1},
         ]
         times = []
+        parameter_counts = []
 
         for config in model_configs:
             model = SimpleNN(**config)
+            parameter_counts.append(
+                sum(parameter.numel() for parameter in model.parameters())
+            )
             trainer = SupervisedTrainer(
                 model=model,
                 optimizer=torch.optim.Adam(model.parameters(), lr=0.001),
@@ -212,9 +216,11 @@ class TestModelPerformance(unittest.TestCase):
             )
             times.append(time.time() - start_time)
 
-        # Larger models should take longer to train
-        self.assertLess(times[0], times[1])
-        self.assertLess(times[1], times[2])
+        # Model capacity is deterministic; wall-clock ordering is not because
+        # CPU scheduling, vectorization, and cache state vary between runs.
+        self.assertLess(parameter_counts[0], parameter_counts[1])
+        self.assertLess(parameter_counts[1], parameter_counts[2])
+        self.assertTrue(all(duration < 30.0 for duration in times))
 
     def test_inference_latency(self):
         """Test inference latency for different models."""
@@ -229,8 +235,6 @@ class TestModelPerformance(unittest.TestCase):
             SimpleNN(input_size=10, hidden_sizes=[64, 32], output_size=1),
             SimpleNN(input_size=10, hidden_sizes=[128, 64, 32], output_size=1),
         ]
-        latencies = []
-
         for model in models:
             trainer = SupervisedTrainer(
                 model=model,
@@ -239,18 +243,19 @@ class TestModelPerformance(unittest.TestCase):
             )
 
             # Warm up
-            trainer.predict(X[:5])
+            expected = trainer.predict(X)
+            self.assertEqual(expected.shape, (n_samples, 1))
+            self.assertTrue(np.isfinite(expected).all())
 
-            # Time inference
-            start_time = time.time()
+            # SIMD and scheduling can reverse the order of tiny inference times.
+            # Measure each model against a per-batch budget after warm-up.
+            timings = []
             for _ in range(10):
-                trainer.predict(X)
-            latency = (time.time() - start_time) / 10
-            latencies.append(latency)
-
-        # Larger models should have higher latency
-        self.assertLess(latencies[0], latencies[1])
-        self.assertLess(latencies[1], latencies[2])
+                start_time = time.perf_counter()
+                prediction = trainer.predict(X)
+                timings.append(time.perf_counter() - start_time)
+                np.testing.assert_allclose(prediction, expected)
+            self.assertLess(np.median(timings), 0.1)
 
     def test_memory_usage(self):
         """Test memory usage of models."""
@@ -287,7 +292,9 @@ class TestModelPerformance(unittest.TestCase):
 
         # Check model size (number of parameters)
         param_count = sum(p.numel() for p in model.parameters())
-        self.assertLess(param_count, 100000)  # Should have reasonable number of parameters
+        self.assertLess(
+            param_count, 100000
+        )  # Should have reasonable number of parameters
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
 # AGI orientation notes
 
-See root [`AGI.md`](../AGI.md).
+See root [`AGI.md`](https://github.com/Mireyyub/zenthon/blob/main/AGI.md).
 
 CLI:
 

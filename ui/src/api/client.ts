@@ -35,11 +35,13 @@ async function request<T>(
       body = { raw: text };
     }
     if (!res.ok) {
-      const detail =
-        typeof body === "object" && body && "detail" in body
-          ? String((body as { detail: unknown }).detail)
-          : text || res.statusText;
-      return { error: detail, status: res.status };
+      const detail = body && typeof body === "object" && "detail" in body
+        ? body.detail
+        : text || res.statusText;
+      const error = detail && typeof detail === "object" && "message" in detail
+        ? String(detail.message)
+        : typeof detail === "string" ? detail : JSON.stringify(detail);
+      return { error, status: res.status };
     }
     return { data: body as T, status: res.status };
   } catch (e) {

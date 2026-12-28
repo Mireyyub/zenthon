@@ -6,17 +6,17 @@ This document describes the architecture of the **AI System** - a comprehensive 
 
 ## 📌 Table of Contents
 
-1. [Overview](#-overview)
-2. [System Architecture](#-system-architecture)
-3. [Core Module](#-core-module)
-4. [Data Module](#-data-module)
-5. [Models Module](#-models-module)
-6. [Training Module](#-training-module)
-7. [Inference Module](#-inference-module)
-8. [Interfaces Module](#-interfaces-module)
-9. [Utils Module](#-utils-module)
-10. [Tests Module](#-tests-module)
-11. [Dependencies](#-dependencies)
+1. [Overview](#overview)
+2. [System Architecture](#system-architecture)
+3. [Core Module](#core-module)
+4. [Data Module](#data-module)
+5. [Models Module](#models-module)
+6. [Training Module](#training-module)
+7. [Inference Module](#inference-module)
+8. [Interfaces Module](#interfaces-module)
+9. [Utils Module](#utils-module)
+10. [Tests Module](#tests-module)
+11. [Dependencies](#dependencies)
 
 ---
 

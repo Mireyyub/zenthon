@@ -7,8 +7,8 @@ from __future__ import annotations
 from typing import Any, Dict, List
 
 from core.config import config, load_config
-from core.logger import logger
 from core.kernel import kernel
+from core.logger import logger
 from core.service_registry import service_registry
 
 
@@ -58,7 +58,9 @@ def start_leon(
             )
         except Exception as e:
             report["warnings"].append(f"persist_load: {e}")
-            report["steps"].append({"step": "persist_load", "ok": False, "error": str(e)})
+            report["steps"].append(
+                {"step": "persist_load", "ok": False, "error": str(e)}
+            )
 
     report["services"] = _register_soft_services()
 
@@ -125,22 +127,31 @@ def _register_soft_services() -> Dict[str, str]:
             status[name] = f"missing: {type(e).__name__}: {e}"
             logger.debug(f"Service {name} unavailable: {e}")
 
-    soft("memory", lambda: __import__("memory", fromlist=["MemoryManager"]).MemoryManager())
+    soft(
+        "memory",
+        lambda: __import__("memory", fromlist=["MemoryManager"]).MemoryManager(),
+    )
     soft(
         "knowledge_graph",
         lambda: __import__("knowledge.registry", fromlist=["get_graph"]).get_graph(),
     )
     soft(
         "fact_store",
-        lambda: __import__("knowledge.registry", fromlist=["get_fact_store"]).get_fact_store(),
+        lambda: __import__(
+            "knowledge.registry", fromlist=["get_fact_store"]
+        ).get_fact_store(),
     )
     soft(
         "learning_engine",
-        lambda: __import__("learning.engine", fromlist=["LearningEngine"]).LearningEngine(),
+        lambda: __import__(
+            "learning.engine", fromlist=["LearningEngine"]
+        ).LearningEngine(),
     )
     soft(
         "reasoning",
-        lambda: __import__("brain.reasoning.engine", fromlist=["ReasoningEngine"]).ReasoningEngine(),
+        lambda: __import__(
+            "brain.reasoning.engine", fromlist=["ReasoningEngine"]
+        ).ReasoningEngine(),
     )
     return status
 
@@ -216,19 +227,25 @@ def leon_status() -> Dict[str, Any]:
     for label, probe in (
         (
             "curriculum",
-            lambda: __import__("curriculum", fromlist=["CurriculumEngine"]).CurriculumEngine(),
+            lambda: __import__(
+                "curriculum", fromlist=["CurriculumEngine"]
+            ).CurriculumEngine(),
         ),
         ("genome", lambda: __import__("genome", fromlist=["list_genes"]).list_genes()),
         (
             "reasoning_engine",
-            lambda: __import__("brain.reasoning.engine", fromlist=["reasoning_engine"]).reasoning_engine,
+            lambda: __import__(
+                "brain.reasoning.engine", fromlist=["reasoning_engine"]
+            ).reasoning_engine,
         ),
     ):
         try:
             r = probe()
             comps[label] = {
                 "ok": True,
-                "detail": str(r)[:120] if not hasattr(r, "__dict__") else type(r).__name__,
+                "detail": (
+                    str(r)[:120] if not hasattr(r, "__dict__") else type(r).__name__
+                ),
             }
         except Exception as e:
             comps[label] = {"ok": False, "error": str(e)}
@@ -236,24 +253,32 @@ def leon_status() -> Dict[str, Any]:
     return st
 
 
-def smoke_test() -> Dict[str, Any]:
+def smoke_test(*, check_llm: bool = True) -> Dict[str, Any]:
     results: List[Dict[str, Any]] = []
     overall = True
 
-    start = start_leon(bootstrap_curriculum=False, check_llm=True, load_persisted=True)
+    start = start_leon(
+        bootstrap_curriculum=False, check_llm=check_llm, load_persisted=True
+    )
     results.append({"name": "start", "ok": start.get("ok", False)})
     if not start.get("ok"):
         overall = False
 
-    llm = start.get("llm") or _check_llm()
-    results.append({"name": "llm-check", "ok": True, "reachable": bool(llm.get("reachable"))})
+    if check_llm:
+        llm = start.get("llm") or {}
+        results.append(
+            {"name": "llm-check", "ok": True, "reachable": bool(llm.get("reachable"))}
+        )
 
     try:
         from brain.orchestrator import BrainOrchestrator
 
         orch = BrainOrchestrator(brain_name=config.ai_name)
         thought = orch.run("test", reasoning_mode="auto", use_session=False)
-        ok = thought.get("conclusion") is not None or thought.get("confidence") is not None
+        ok = (
+            thought.get("conclusion") is not None
+            or thought.get("confidence") is not None
+        )
         results.append(
             {
                 "name": "think",
@@ -301,7 +326,11 @@ def smoke_test() -> Dict[str, Any]:
 
         save_report = save_state(name="smoke")
         results.append(
-            {"name": "save_state", "ok": True, "checkpoint": save_report.get("checkpoint_id")}
+            {
+                "name": "save_state",
+                "ok": True,
+                "checkpoint": save_report.get("checkpoint_id"),
+            }
         )
     except Exception as e:
         results.append({"name": "persist-facts", "ok": False, "error": str(e)})

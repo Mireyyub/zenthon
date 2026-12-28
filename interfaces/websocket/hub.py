@@ -14,6 +14,7 @@ import json
 import threading
 from typing import Any, Dict, List, Optional, Set
 
+from core.event_store import EventRecord
 from core.logger import logger
 
 try:
@@ -27,33 +28,29 @@ class ConnectionHub:
 
     def __init__(self) -> None:
         self._clients: Set[Any] = set()  # WebSocket instances
-        self._filters: Dict[int, Optional[Set[str]]] = {}  # id(ws) -> allowed names or None=all
+        self._filters: Dict[int, Optional[Set[str]]] = (
+            {}
+        )  # id(ws) -> allowed names or None=all
         self._lock = threading.Lock()
         self._loop: Optional[asyncio.AbstractEventLoop] = None
-        self._bus_attached = False
-        self._queue: Optional[asyncio.Queue] = None
 
     def set_loop(self, loop: asyncio.AbstractEventLoop) -> None:
         self._loop = loop
-        if self._queue is None:
-            self._queue = asyncio.Queue(maxsize=500)
 
     def attach_event_bus(self) -> None:
-        if self._bus_attached:
-            return
         from core.event_bus import event_bus
 
-        def _on_event(event: Any) -> None:
-            payload = event.to_dict() if hasattr(event, "to_dict") else {
-                "name": getattr(event, "name", "unknown"),
-                "data": getattr(event, "payload", {}),
-                "source": getattr(event, "source", "system"),
-            }
-            self._schedule_broadcast(payload)
+        # subscribe() is idempotent, including after the bus is reset.
+        event_bus.subscribe("*", self._on_event)
 
-        event_bus.subscribe("*", _on_event)
-        self._bus_attached = True
-        logger.info("[ws-hub] EventBus bridge attached")
+    def _on_event(self, event: Any) -> None:
+        with self._lock:
+            if not self._clients:
+                return
+        # Only the requesting socket gets the full chat result in _run_think.
+        payload = EventRecord.from_event(event).as_dict()
+        payload["correlation_id"] = event.correlation_id
+        self._schedule_broadcast(payload)
 
     def _schedule_broadcast(self, message: Dict[str, Any]) -> None:
         loop = self._loop
@@ -122,7 +119,9 @@ class ConnectionHub:
         mtype = (msg.get("type") or msg.get("op") or "chat").lower()
 
         if mtype == "ping":
-            await websocket.send_json({"name": "system.health", "data": {"pong": True}, "source": "websocket"})
+            await websocket.send_json(
+                {"name": "system.health", "data": {"pong": True}, "source": "websocket"}
+            )
             return
 
         if mtype == "subscribe":
@@ -132,16 +131,22 @@ class ConnectionHub:
             else:
                 self.set_filter(websocket, [str(e) for e in events])
             await websocket.send_json(
-                {"name": "system.health", "data": {"subscribed": events}, "source": "websocket"}
+                {
+                    "name": "system.health",
+                    "data": {"subscribed": events},
+                    "source": "websocket",
+                }
             )
             return
 
         if mtype == "unsubscribe":
-            self.set_filter(websocket, set())  # type: ignore[arg-type]
-            with self._lock:
-                self._filters[id(websocket)] = set()
+            self.set_filter(websocket, [])
             await websocket.send_json(
-                {"name": "system.health", "data": {"subscribed": []}, "source": "websocket"}
+                {
+                    "name": "system.health",
+                    "data": {"subscribed": []},
+                    "source": "websocket",
+                }
             )
             return
 
@@ -149,7 +154,11 @@ class ConnectionHub:
             text = msg.get("text") or msg.get("message") or msg.get("query") or ""
             if not text:
                 await websocket.send_json(
-                    {"name": "system.error", "data": {"error": "empty message"}, "source": "websocket"}
+                    {
+                        "name": "system.error",
+                        "data": {"error": "empty message"},
+                        "source": "websocket",
+                    }
                 )
                 return
             await self._run_think(websocket, str(text), msg)
@@ -158,7 +167,10 @@ class ConnectionHub:
         await websocket.send_json(
             {
                 "name": "system.error",
-                "data": {"error": f"unknown type: {mtype}", "hint": "ping|subscribe|chat|think"},
+                "data": {
+                    "error": f"unknown type: {mtype}",
+                    "hint": "ping|subscribe|chat|think",
+                },
                 "source": "websocket",
             }
         )
@@ -184,7 +196,9 @@ class ConnectionHub:
             from brain.orchestrator import BrainOrchestrator
             from core.config import config
 
-            orch = BrainOrchestrator(brain_name=getattr(config, "ai_name", "Leon") or "Leon")
+            orch = BrainOrchestrator(
+                brain_name=getattr(config, "ai_name", "Leon") or "Leon"
+            )
             result = await asyncio.to_thread(
                 orch.run,
                 text,
@@ -226,7 +240,11 @@ class ConnectionHub:
                 source="websocket",
             )
             await websocket.send_json(
-                {"name": "system.error", "data": {"error": str(e)}, "source": "websocket"}
+                {
+                    "name": "system.error",
+                    "data": {"error": "Chat operation failed"},
+                    "source": "websocket",
+                }
             )
 
 

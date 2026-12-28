@@ -45,7 +45,7 @@ def _nearest_color_name(rgb: Tuple[int, int, int]) -> str:
 def local_analyze(path: str) -> Dict[str, Any]:
     """Deterministic visual features without neural nets."""
     Image = _require_pil()
-    from PIL import ImageStat, ImageFilter
+    from PIL import ImageFilter, ImageStat
 
     p = Path(path).expanduser().resolve()
     if not p.exists():
@@ -61,10 +61,10 @@ def local_analyze(path: str) -> Dict[str, Any]:
         stddev = [round(x, 1) for x in stat.stddev]
 
         small = rgb.resize((4, 4))
-        dom = [tuple(px) for px in small.getdata()]
+        dom = [tuple(px) for px in small.get_flattened_data()]
         q = rgb.resize((32, 32))
         counts: Dict[Tuple[int, int, int], int] = {}
-        for px in q.getdata():
+        for px in q.get_flattened_data():
             key = (px[0] // 32 * 32, px[1] // 32 * 32, px[2] // 32 * 32)
             counts[key] = counts.get(key, 0) + 1
         top_colors = sorted(counts.items(), key=lambda x: -x[1])[:5]
@@ -196,7 +196,9 @@ def understand_image(
 
             vlm_out: Dict[str, Any] = {"model": st.get("vision_model"), "parts": {}}
             for key, pr in prompts.items():
-                part = describe_image(path, prompt=pr, model=model or st.get("vision_model"))
+                part = describe_image(
+                    path, prompt=pr, model=model or st.get("vision_model")
+                )
                 vlm_out["parts"][key] = part
                 if part.get("ok") and part.get("description"):
                     report["answers"][key] = part["description"]
@@ -221,7 +223,7 @@ def understand_image(
             from knowledge.registry import get_fact_store
 
             fs = get_fact_store()
-            stmt = f"[vision] {Path(path).name}: {report['summary'][:300]}"
+            stmt = f"[vision] {Path(path).name}: {str(report['summary'])[:300]}"
             fs.add(stmt, source="vision_understand", confidence=0.7)
             report["fact_injected"] = True
             report["fact_statement"] = stmt

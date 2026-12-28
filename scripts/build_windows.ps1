@@ -1,12 +1,8 @@
 param(
     [switch]$Installer,
-    [switch]$SkipVenv
+    [switch]$SkipVenv,
+    [switch]$SkipSmoke
 )
-
-# Phase 11 — hybrid Leon packaging
-# Produces: dist/Zenthon/Zenthon.exe  (+ optional dist/Zenthon-Setup.exe)
-# Requires: Windows + Python 3.10+
-# Optional: NSIS for -Installer
 
 $ErrorActionPreference = "Stop"
 $Root = Split-Path -Parent $PSScriptRoot
@@ -16,50 +12,63 @@ if ([Environment]::OSVersion.Platform -ne [PlatformID]::Win32NT) {
     throw "Windows package build only supported on Windows."
 }
 
-$SystemPython = (Get-Command python.exe -ErrorAction Stop).Source
-$BuildPython = Join-Path $Root ".build-venv\Scripts\python.exe"
-
-if (-not $SkipVenv) {
-    if (-not (Test-Path $BuildPython)) {
-        Write-Host "Creating .build-venv ..."
-        & $SystemPython -m venv .build-venv
+function Invoke-BuildStep {
+    param([string]$Program)
+    & $Program @args
+    if ($LASTEXITCODE -ne 0) {
+        throw "$Program $args failed with exit code $LASTEXITCODE"
     }
-    & $BuildPython -m pip install --upgrade pip
-    # Cognitive core deps — avoid pulling full torch if user uses lean env
-    if (Test-Path "$Root\requirements.txt") {
-        & $BuildPython -m pip install -r "$Root\requirements.txt"
-    }
-    & $BuildPython -m pip install -r "$Root\requirements-windows-build.txt"
-} else {
-    $BuildPython = $SystemPython
 }
 
-$DistDir = Join-Path $Root "dist"
-New-Item -ItemType Directory -Force -Path $DistDir | Out-Null
+$SystemPython = (Get-Command python.exe -ErrorAction Stop).Source
+if ($SkipVenv) {
+    # Reuse the caller's active environment without installing extra packages.
+    $BuildPython = $SystemPython
+} else {
+    $BuildPython = Join-Path $Root "build\venv\Scripts\python.exe"
+    if (-not (Test-Path $BuildPython)) {
+        Invoke-BuildStep $SystemPython -m venv build\venv
+    }
+    Invoke-BuildStep $BuildPython -m pip install --upgrade pip
+    Invoke-BuildStep $BuildPython -m pip install -r requirements-full.txt -r requirements-windows-build.txt
+}
 
-Write-Host "PyInstaller → Zenthon.exe (entry: leon_desktop.py)"
-& $BuildPython -m PyInstaller --noconfirm --clean --windowed --name Zenthon `
-    --paths $Root `
-    --add-data "curriculum;curriculum" `
-    --add-data "data;data" `
-    --add-data "ui;ui" `
-    --hidden-import uvicorn `
-    --hidden-import fastapi `
-    --hidden-import pydantic `
-    --hidden-import core.supervisor `
-    --hidden-import interfaces.gui.main_gui `
-    --hidden-import interfaces.api.main `
-    --collect-submodules core `
-    --collect-submodules brain `
-    --collect-submodules interfaces `
-    leon_desktop.py
+# Keep local profiles and persisted user data out of package discovery and smoke tests.
+$OldDataDir = $env:LEON_DATA_DIR
+$OldSettings = $env:LEON_SETTINGS_FILE
+try {
+    $env:LEON_DATA_DIR = Join-Path $Root "build\smoke\data"
+    $env:LEON_SETTINGS_FILE = Join-Path $Root "build\smoke\settings.json"
+    Invoke-BuildStep $BuildPython -c "import tkinter, fastapi, uvicorn, PyInstaller"
+    # The desktop entry shares Leon's options with leon_desktop.py. React is
+    # developed separately and the user-writable data directory is never copied.
+    Invoke-BuildStep $BuildPython -m PyInstaller --noconfirm --clean --windowed --name Zenthon `
+        --specpath build --paths $Root `
+        --collect-data curriculum --collect-data interfaces `
+        --collect-submodules core --collect-submodules brain --collect-submodules interfaces `
+        --hidden-import tkinter --hidden-import uvicorn --hidden-import fastapi `
+        zenthon_desktop.py
 
-# Portable launchers into dist folder
-$OutApp = Join-Path $DistDir "Zenthon"
-if (Test-Path $OutApp) {
-    Copy-Item "$Root\windows\Leon.cmd" -Destination $OutApp -Force -ErrorAction SilentlyContinue
-    Copy-Item "$Root\windows\Leon-API.cmd" -Destination $OutApp -Force -ErrorAction SilentlyContinue
-    Copy-Item "$Root\docs\PACKAGING.md" -Destination (Join-Path $OutApp "PACKAGING.md") -Force -ErrorAction SilentlyContinue
+    $OutApp = Join-Path $Root "dist\Zenthon"
+    $ExePath = Join-Path $OutApp "Zenthon.exe"
+    if (-not (Test-Path $ExePath)) {
+        throw "PyInstaller output was not found: $ExePath"
+    }
+    Copy-Item "windows\Leon.cmd", "windows\Leon-API.cmd", "docs\PACKAGING.md" -Destination $OutApp -Force
+
+    if (-not $SkipSmoke) {
+        foreach ($Mode in "--smoke", "--bridge-smoke") {
+            Write-Host "Running Zenthon.exe $Mode"
+            # PowerShell does not wait for a windowed executable with & alone.
+            $Process = Start-Process -FilePath $ExePath -ArgumentList $Mode -WindowStyle Hidden -PassThru -Wait
+            if ($Process.ExitCode -ne 0) {
+                throw "Zenthon.exe $Mode failed with exit code $($Process.ExitCode)"
+            }
+        }
+    }
+} finally {
+    $env:LEON_DATA_DIR = $OldDataDir
+    $env:LEON_SETTINGS_FILE = $OldSettings
 }
 
 if ($Installer) {
@@ -73,9 +82,8 @@ if ($Installer) {
     if (-not $MakeNsis) {
         throw "NSIS not found. Install NSIS, then re-run with -Installer."
     }
-    & $MakeNsis "$Root\windows\Zenthon.nsi"
+    Invoke-BuildStep $MakeNsis "$Root\windows\Zenthon.nsi"
     Write-Host "Installer: $Root\dist\Zenthon-Setup.exe"
 }
 
-Write-Host "Build done: $Root\dist\Zenthon\Zenthon.exe"
-Write-Host "Note: Tauri shell is still seed-only (desktop/tauri). This is PyInstaller + NSIS path."
+Write-Host "Build done: $ExePath"

@@ -16,14 +16,20 @@ import sys
 
 def main(argv: list | None = None) -> int:
     parser = argparse.ArgumentParser(description="Leon AI Platform")
-    parser.add_argument("--bootstrap", action="store_true", help="Curriculum + genome bootstrap")
+    parser.add_argument(
+        "--bootstrap", action="store_true", help="Curriculum + genome bootstrap"
+    )
     parser.add_argument("--smoke", action="store_true", help="Smoke test")
     parser.add_argument("--status", action="store_true", help="Status JSON")
-    parser.add_argument("--volume", default="01", help="Curriculum volume for bootstrap")
-    parser.add_argument("--no-llm-check", action="store_true", help="Skip Ollama/LLM probe")
+    parser.add_argument(
+        "--volume", default="01", help="Curriculum volume for bootstrap"
+    )
+    parser.add_argument(
+        "--no-llm-check", action="store_true", help="Skip Ollama/LLM probe"
+    )
     args = parser.parse_args(argv)
 
-    from core.bootstrap import start_leon, leon_status, smoke_test
+    from core.bootstrap import leon_status, smoke_test, start_leon
     from core.config import config
     from core.kernel import kernel
 
@@ -32,7 +38,7 @@ def main(argv: list | None = None) -> int:
     print("=" * 64)
 
     if args.smoke:
-        report = smoke_test()
+        report = smoke_test(check_llm=not args.no_llm_check)
         print(json.dumps(report, ensure_ascii=False, indent=2, default=str))
         print("=" * 64)
         return 0 if report.get("overall_ok") else 1

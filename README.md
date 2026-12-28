@@ -37,7 +37,9 @@ Repo: https://github.com/Mireyyub/zenthon
 
 ---
 
-## Sürətli start (dev)
+## Sürətli start
+
+Python 3.10–3.12 ilə `python run.py` ilk açılışda `.venv` mühitini hazırlayır və əsas asılılıqları quraşdırır. Mühiti əl ilə hazırlamaq üçün aşağıdakı ardıcıllıqdan istifadə edin.
 
 ```bash
 git clone https://github.com/Mireyyub/zenthon.git
@@ -48,7 +50,8 @@ source .venv/bin/activate
 pip install -r requirements.txt
 
 # optional local LLM
-# ollama serve && ollama pull llama3.2
+# ollama serve
+# Ayrı terminalda: ollama pull llama3.2
 
 python run.py
 # → http://127.0.0.1:8000/docs
@@ -87,19 +90,27 @@ python -m interfaces.cli.main_cli self body
 
 Mutasiya **default bağlıdır** (`LEON_ALLOW_MUTATE` yox / `false`). Açmaq risklidir.
 
-### GUI (Tkinter — işlək, legacy UI yolu)
+### Masaüstü tətbiqi (Tkinter)
 
 ```bash
-python run.py --gui
-# və ya
-python -m interfaces.gui.main_gui
-python leon_desktop.py   # supervisor + GUI entry
+python run.py --desktop
+python zenthon_desktop.py --smoke
 ```
+
+`--desktop` və `--gui` qrafik interfeysi və yerli FastAPI xidmətini birlikdə başladır. Xidmət yalnız bu kompüterdən əlçatandır və pəncərə bağlandıqda dayanır. Ayrı prosesdə API işlətmək üçün `python leon_desktop.py` istifadə edin.
+
+İlk açılışda yerli model, məlumat qovluğu, səs və hadisə tarixçəsi üçün seçimlər göstərilir. **Local Setup** bölməsindən həmin seçimləri dəyişmək olar. Quraşdırma zamanı model endirilmir və mikrofon işə düşmür. Ollama olmadıqda yerli qaydalara əsaslanan cavablar işləyir.
+
+**Operations** bölməsi və `/native-core/events` son əməliyyatları göstərir. Sorğu və cavab mətnləri bu tarixçəyə daxil edilmir. Səhifələmə üçün son hadisənin identifikatorunu `after_event_id` ilə göndərin.
+
+Arxiv seçilmiş məlumat qovluğunda `leon/memory/archival.json` faylında saxlanır. Köhnə `.zenthon_archival.json` faylı dəyişdirilmir. Əvvəlki arxivi köçürmək üçün proqramı bağlayın və yeni fayl hələ mövcud deyilsə, köhnə faylın surətini həmin ünvana yazın.
+
+ML və görüntü emalı paketləri [ayrı quraşdırılır](docs/DEPENDENCY_PROFILES.md). Bunlar üçün `--with-ml`, `--with-vision` və ya `--with-all` seçin.
 
 ### React UI (dev)
 
 ```bash
-cd ui && npm install && npm run dev
+cd ui && npm ci && npm run dev
 # Vite → http://127.0.0.1:5173  (proxy → /api/v1)
 ```
 
@@ -159,6 +170,7 @@ Hybrid desktop xəritəsi (hədəf vs reallıq): [`ARCHITECTURE_AUDIT.md`](ARCHI
 | POST | `/api/v1/chat` |
 | POST | `/api/v1/reason` |
 | GET/POST | `/api/v1/tasks` |
+| GET | `/native-core/events` |
 | WS | `/ws` |
 
 Tam siyahı: [`docs/PUBLIC_SURFACE.md`](docs/PUBLIC_SURFACE.md)
@@ -168,7 +180,9 @@ Tam siyahı: [`docs/PUBLIC_SURFACE.md`](docs/PUBLIC_SURFACE.md)
 ## Test
 
 ```bash
-pytest tests/unit/test_security.py tests/unit/test_phase10_supervisor.py -q
+python -m pip install -r requirements-dev.txt
+python -m pytest tests -q
+python run.py --check
 python scripts/verify_phases_1_8.py
 python scripts/verify_phases_9_12.py
 python scripts/e2e_desktop_smoke.py

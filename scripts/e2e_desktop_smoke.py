@@ -38,7 +38,9 @@ def run_api_e2e() -> Dict[str, Any]:
     try:
         from core.bootstrap import start_leon
 
-        boot = start_leon(bootstrap_curriculum=False, check_llm=True, load_persisted=True)
+        boot = start_leon(
+            bootstrap_curriculum=False, check_llm=True, load_persisted=True
+        )
         ok = bool(boot.get("ok", True))
         results.append(_step("bootstrap", ok, {"warnings": boot.get("warnings")}))
         if not ok:
@@ -50,41 +52,62 @@ def run_api_e2e() -> Dict[str, Any]:
     # 2) FastAPI TestClient path
     try:
         from fastapi.testclient import TestClient
+
         from interfaces.api.main import app
 
         client = TestClient(app)
 
         r = client.get("/api/v1/health")
-        results.append(_step("health", r.status_code == 200, r.json() if r.status_code == 200 else r.text))
+        results.append(
+            _step(
+                "health",
+                r.status_code == 200,
+                r.json() if r.status_code == 200 else r.text,
+            )
+        )
         if r.status_code != 200:
             overall = False
 
         r = client.get("/api/v1/system/desktop")
         body = r.json() if r.status_code == 200 else {}
-        desk_ok = r.status_code == 200 and body.get("ready_for_production_desktop") is False
+        desk_ok = (
+            r.status_code == 200 and body.get("ready_for_production_desktop") is False
+        )
         results.append(_step("desktop_readiness", desk_ok, body))
         if not desk_ok:
             overall = False
 
         r = client.get("/api/v1/system/supervisor")
         results.append(
-            _step("supervisor_probe", r.status_code == 200, r.json() if r.status_code == 200 else r.text)
+            _step(
+                "supervisor_probe",
+                r.status_code == 200,
+                r.json() if r.status_code == 200 else r.text,
+            )
         )
         if r.status_code != 200:
             overall = False
 
         r = client.get("/api/v1/models")
-        results.append(_step("models", r.status_code == 200, r.json() if r.status_code == 200 else r.text))
+        results.append(
+            _step(
+                "models",
+                r.status_code == 200,
+                r.json() if r.status_code == 200 else r.text,
+            )
+        )
 
-        r = client.post("/api/v1/chat", json={"message": "Salam Leon, test"})
-        chat_ok = r.status_code == 200 and bool((r.json() or {}).get("answer") is not None or True)
-        # answer may be empty string but endpoint must succeed
-        chat_ok = r.status_code == 200
+        r = client.post("/api/v1/chat", json={"message": "Daş mövcuddurmu?"})
+        chat_ok = r.status_code == 200 and str(
+            r.json().get("answer") or ""
+        ).lower().startswith(("bəli", "yes"))
         results.append(_step("chat", chat_ok, r.json() if chat_ok else r.text))
         if not chat_ok:
             overall = False
 
-        r = client.post("/api/v1/reason", json={"query": "Daş mövcuddurmu?", "use_brain": True})
+        r = client.post(
+            "/api/v1/reason", json={"query": "Daş mövcuddurmu?", "use_brain": True}
+        )
         reason_ok = r.status_code == 200
         results.append(_step("reason", reason_ok, r.json() if reason_ok else r.text))
         if not reason_ok:
@@ -106,7 +129,11 @@ def run_api_e2e() -> Dict[str, Any]:
         results.append(_step("launch_entry_import", False, str(e)))
         overall = False
 
-    return {"overall_ok": overall, "mode": "api_inprocess", "results": results}
+    return {
+        "overall_ok": overall and all(s["ok"] for s in results),
+        "mode": "api_inprocess",
+        "results": results,
+    }
 
 
 def run_live_supervisor_e2e() -> Dict[str, Any]:
@@ -115,7 +142,11 @@ def run_live_supervisor_e2e() -> Dict[str, Any]:
 
     results: List[Dict[str, Any]] = []
     overall = True
-    cfg = SupervisorConfig(host="127.0.0.1", port=int(os.getenv("LEON_E2E_PORT", "8765")), startup_grace_s=3.0)
+    cfg = SupervisorConfig(
+        host="127.0.0.1",
+        port=int(os.getenv("LEON_E2E_PORT", "8765")),
+        startup_grace_s=3.0,
+    )
     sup = ProcessSupervisor(cfg)
     try:
         start = sup.start()
@@ -136,18 +167,21 @@ def run_live_supervisor_e2e() -> Dict[str, Any]:
 
         # HTTP chat against live server
         try:
-            from urllib.request import Request, urlopen
             import json as _json
+            from urllib.request import Request, urlopen
 
             req = Request(
                 f"{sup.base_url}/api/v1/chat",
-                data=_json.dumps({"message": "E2E live test"}).encode("utf-8"),
+                data=_json.dumps({"message": "Daş mövcuddurmu?"}).encode("utf-8"),
                 headers={"Content-Type": "application/json"},
                 method="POST",
             )
             with urlopen(req, timeout=60) as resp:
                 raw = resp.read().decode("utf-8")
-                results.append(_step("live_chat", 200 <= resp.status < 300, raw[:300]))
+                answer = str(_json.loads(raw).get("answer") or "").lower()
+                results.append(
+                    _step("live_chat", answer.startswith(("bəli", "yes")), raw[:300])
+                )
         except Exception as e:
             results.append(_step("live_chat", False, str(e)))
             overall = False
@@ -170,7 +204,11 @@ def run_live_supervisor_e2e() -> Dict[str, Any]:
         except Exception:
             pass
 
-    return {"overall_ok": overall, "mode": "live_supervisor", "results": results}
+    return {
+        "overall_ok": overall and all(s["ok"] for s in results),
+        "mode": "live_supervisor",
+        "results": results,
+    }
 
 
 def main() -> int:

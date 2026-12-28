@@ -6,7 +6,7 @@ import json
 from typing import Any, Dict, List, Optional
 
 from core.contracts.task import Task, TaskPriority, TaskResult, TaskStatus, new_task_id
-from core.storage.sqlite_db import get_connection, init_schema
+from core.storage.sqlite_db import db_path, get_connection, init_schema
 
 
 def _dumps(obj: Any) -> str:
@@ -60,11 +60,14 @@ def _row_to_task(row: Any) -> Task:
 
 class TaskRepository:
     def __init__(self, path: Optional[str] = None):
-        init_schema(path)
         self._path = path
+        self._initialized = init_schema(path)
 
     def _conn(self):
-        return get_connection(self._path)
+        path = self._path or db_path()
+        if self._path is None and path != self._initialized:
+            self._initialized = init_schema(path)
+        return get_connection(path)
 
     def save(self, task: Task) -> Task:
         task.touch()
@@ -98,8 +101,16 @@ class TaskRepository:
                 task.title,
                 task.goal,
                 task.action,
-                task.status.value if hasattr(task.status, "value") else str(task.status),
-                task.priority.value if hasattr(task.priority, "value") else str(task.priority),
+                (
+                    task.status.value
+                    if hasattr(task.status, "value")
+                    else str(task.status)
+                ),
+                (
+                    task.priority.value
+                    if hasattr(task.priority, "value")
+                    else str(task.priority)
+                ),
                 _dumps(task.params),
                 _dumps(task.result.to_dict() if task.result else None),
                 task.error,
@@ -117,19 +128,31 @@ class TaskRepository:
         return task
 
     def get(self, task_id: str) -> Optional[Task]:
-        row = self._conn().execute("SELECT * FROM tasks WHERE id=?", (task_id,)).fetchone()
+        row = (
+            self._conn()
+            .execute("SELECT * FROM tasks WHERE id=?", (task_id,))
+            .fetchone()
+        )
         return _row_to_task(row) if row else None
 
     def list(self, limit: int = 50, status: Optional[str] = None) -> List[Task]:
         if status:
-            rows = self._conn().execute(
-                "SELECT * FROM tasks WHERE status=? ORDER BY created_at DESC LIMIT ?",
-                (status, limit),
-            ).fetchall()
+            rows = (
+                self._conn()
+                .execute(
+                    "SELECT * FROM tasks WHERE status=? ORDER BY created_at DESC LIMIT ?",
+                    (status, limit),
+                )
+                .fetchall()
+            )
         else:
-            rows = self._conn().execute(
-                "SELECT * FROM tasks ORDER BY created_at DESC LIMIT ?", (limit,)
-            ).fetchall()
+            rows = (
+                self._conn()
+                .execute(
+                    "SELECT * FROM tasks ORDER BY created_at DESC LIMIT ?", (limit,)
+                )
+                .fetchall()
+            )
         return [_row_to_task(r) for r in rows]
 
     def create(

@@ -3,19 +3,16 @@ Unit Tests for Core Module
 Tests for config, logger, and kernel components.
 """
 
+import importlib
 import os
-import unittest
-import tempfile
 import shutil
+import tempfile
+import unittest
 from unittest.mock import patch
 
-# Add the project root to the path
-import sys
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))))
-
-from core.config import SystemConfig, PathConfig, ModelConfig, TrainingConfig
-from core.logger import AILogger
+from core.config import ModelConfig, PathConfig, SystemConfig, TrainingConfig
 from core.kernel import SystemKernel
+from core.logger import AILogger
 
 
 class TestPathConfig(unittest.TestCase):
@@ -36,9 +33,15 @@ class TestPathConfig(unittest.TestCase):
         """Test default path configuration."""
         config = PathConfig()
         self.assertTrue(os.path.isabs(config.base_dir))
-        self.assertTrue(os.fspath(config.data_dir).startswith(os.fspath(config.base_dir)))
-        self.assertTrue(os.fspath(config.models_dir).startswith(os.fspath(config.base_dir)))
-        self.assertTrue(os.fspath(config.logs_dir).startswith(os.fspath(config.base_dir)))
+        self.assertTrue(
+            os.fspath(config.data_dir).startswith(os.fspath(config.base_dir))
+        )
+        self.assertTrue(
+            os.fspath(config.models_dir).startswith(os.fspath(config.base_dir))
+        )
+        self.assertTrue(
+            os.fspath(config.logs_dir).startswith(os.fspath(config.base_dir))
+        )
 
     def test_custom_base_dir(self):
         """Test custom base directory."""
@@ -115,11 +118,14 @@ class TestAILogger(unittest.TestCase):
     def setUp(self):
         """Set up test fixtures."""
         self.temp_dir = tempfile.mkdtemp()
-        self.logger = AILogger(log_dir=self.temp_dir, verbose=False)
+        self.logger = AILogger(name=self.id(), log_dir=self.temp_dir, verbose=False)
 
     def tearDown(self):
         """Clean up test fixtures."""
-        shutil.rmtree(self.temp_dir, ignore_errors=True)
+        for handler in self.logger.logger.handlers[:]:
+            self.logger.logger.removeHandler(handler)
+            handler.close()
+        shutil.rmtree(self.temp_dir)
 
     def test_logging_levels(self):
         """Test different logging levels."""
@@ -139,6 +145,21 @@ class TestAILogger(unittest.TestCase):
         self.logger.log_metrics(metrics)
         self.logger.log_metrics(metrics, prefix="Training")
 
+    def test_stale_file_handler_is_removed_before_next_log(self):
+        stale_dir = tempfile.mkdtemp()
+        stale = AILogger(
+            name="AI_System_stale_handler", log_dir=stale_dir, verbose=False
+        )
+        stale.info("before cleanup")
+        # Release Windows file locks but leave the stale handler registered.
+        for handler in stale.logger.handlers:
+            handler.close()
+        shutil.rmtree(stale_dir)
+
+        stale.info("after cleanup")
+        file_handlers = [h for h in stale.logger.handlers if hasattr(h, "baseFilename")]
+        self.assertEqual(file_handlers, [])
+
 
 class TestSystemKernel(unittest.TestCase):
     """Tests for SystemKernel."""
@@ -148,28 +169,28 @@ class TestSystemKernel(unittest.TestCase):
         kernel = SystemKernel()
         self.assertIsNotNone(kernel.config)
 
-    @patch("core.kernel.psutil")
-    @patch("core.kernel.GPUtil")
-    def test_get_system_resources(self, mock_gputil, mock_psutil):
+    def test_get_system_resources(self):
         """Test getting system resources."""
-        # Mock psutil
-        mock_psutil.virtual_memory.return_value = type(
-            "obj",
-            (object,),
-            {
-                "total": 1024 ** 3,
-                "available": 512 * 1024 ** 2,
-                "used": 512 * 1024 ** 2,
-                "percent": 50.0,
-            },
-        )()
-        mock_psutil.cpu_percent.return_value = 25.0
+        kernel_module = importlib.import_module("core.kernel")
+        with (
+            patch.object(kernel_module, "psutil") as mock_psutil,
+            patch.object(kernel_module, "GPUtil") as mock_gputil,
+        ):
+            mock_psutil.virtual_memory.return_value = type(
+                "obj",
+                (object,),
+                {
+                    "total": 1024**3,
+                    "available": 512 * 1024**2,
+                    "used": 512 * 1024**2,
+                    "percent": 50.0,
+                },
+            )()
+            mock_psutil.cpu_percent.return_value = 25.0
+            mock_gputil.getGPUs.return_value = []
 
-        # Mock GPUtil
-        mock_gputil.getGPUs.return_value = []
-
-        kernel = SystemKernel()
-        resources = kernel.get_system_resources()
+            kernel = SystemKernel()
+            resources = kernel.get_system_resources()
 
         self.assertIn("cpu_percent", resources)
         self.assertIn("memory", resources)

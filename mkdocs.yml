@@ -1,7 +1,7 @@
 site_name: Zenthon AI System
 site_description: Suni İntellekt Platforması - Tamamilə Modullu Python Platforması
 site_author: Mireyyub
-site_url: https://github.com/Mireyyub/zenthon
+site_url: https://mireyyub.github.io/zenthon/
 
 repo_name: Mireyyub/zenthon
 repo_url: https://github.com/Mireyyub/zenthon
@@ -13,18 +13,15 @@ nav:
   - Quraşdırma: installation.md
   - İstifadə Qısa Başlanğıc: quickstart.md
   - Arxitektura: architecture.md
-  - Modullar:
-      - Core: modules/core.md
-      - Data: modules/data.md
-      - Models: modules/models.md
-      - Training: modules/training.md
-      - Inference: modules/inference.md
-      - Interfaces: modules/interfaces.md
-      - Utils: modules/utils.md
-  - API Sənədləri: api_reference.md
-  - Nümayişlər: examples.md
-  - Testlər: testing.md
-  - Təminat və Kömək: support.md
+  - Python API: PUBLIC_SURFACE.md
+  - Masaüstü:
+      - Başlanğıc: DESKTOP.md
+      - Asılılıq profilləri: DEPENDENCY_PROFILES.md
+      - Veb interfeys: UI.md
+      - Windows paketi: PACKAGING.md
+  - Testlər:
+      - İnteqrasiya yoxlaması: E2E.md
+      - Canlı yoxlama: live-capability-validation.md
 
 theme:
   name: material
@@ -53,8 +50,8 @@ markdown_extensions:
   - pymdownx.superfences
   - pymdownx.tabbed
   - pymdownx.emoji:
-      emoji_index: !!python/name:materialx.emoji.twemoji
-      emoji_generator: !!python/name:materialx.emoji.to_svg
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
 
 plugins:
   - search
@@ -78,9 +75,6 @@ extra:
       link: https://github.com/Mireyyub/zenthon
     - icon: fontawesome/brands/linkedin
       link: https://www.linkedin.com/in/mireyyub
-  
-  version:
-    provider: mike
 
 copyright: |
   &copy; 2024 <a href="https://github.com/Mireyyub" target="_blank" rel="noopener">Mireyyub</a>

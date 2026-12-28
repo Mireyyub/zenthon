@@ -4,9 +4,9 @@ WebSocket server — Phase 4 typed events.
 Preferred path: mount on main FastAPI app via register_websocket(app).
 Standalone create_ws_app() kept for optional separate process.
 """
-from __future__ import annotations
 
-from typing import Any, Optional
+import asyncio
+from typing import Any
 
 from core.logger import logger
 
@@ -21,24 +21,21 @@ def register_websocket(app: Any) -> None:
 
     from interfaces.websocket.hub import ws_hub
 
-    @app.on_event("startup")
-    async def _ws_startup() -> None:
-        import asyncio
-
-        ws_hub.set_loop(asyncio.get_running_loop())
-        ws_hub.attach_event_bus()
-
     @app.websocket("/ws")
     async def ws_endpoint(websocket: WebSocket) -> None:
-        await ws_hub.connect(websocket)
+        # The desktop server may run with ASGI lifespan disabled.
+        ws_hub.set_loop(asyncio.get_running_loop())
+        ws_hub.attach_event_bus()
         try:
+            await ws_hub.connect(websocket)
             while True:
                 data = await websocket.receive_text()
                 await ws_hub.handle_client_message(websocket, data)
         except WebSocketDisconnect:
-            ws_hub.disconnect(websocket)
+            pass
         except Exception as e:
             logger.error(f"[websocket] error: {e}")
+        finally:
             ws_hub.disconnect(websocket)
 
     logger.info("[websocket] /ws registered on main app")

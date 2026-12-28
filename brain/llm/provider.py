@@ -74,8 +74,7 @@ class LLMProvider(ABC):
         temperature: Optional[float] = None,
         max_tokens: Optional[int] = None,
         model: Optional[str] = None,
-    ) -> LLMCompletion:
-        ...
+    ) -> LLMCompletion: ...
 
     @abstractmethod
     def chat(
@@ -85,8 +84,7 @@ class LLMProvider(ABC):
         temperature: Optional[float] = None,
         max_tokens: Optional[int] = None,
         model: Optional[str] = None,
-    ) -> LLMCompletion:
-        ...
+    ) -> LLMCompletion: ...
 
     def embed(self, text: str, model: Optional[str] = None) -> Optional[List[float]]:
         """Optional; return None if provider has no embeddings."""
@@ -96,8 +94,7 @@ class LLMProvider(ABC):
         return []
 
     @abstractmethod
-    def health(self) -> LLMHealth:
-        ...
+    def health(self) -> LLMHealth: ...
 
     @property
     def is_available(self) -> bool:
@@ -115,7 +112,12 @@ def _normalize_messages(
         if isinstance(m, LLMMessage):
             out.append({"role": m.role, "content": m.content})
         elif isinstance(m, dict):
-            out.append({"role": str(m.get("role", "user")), "content": str(m.get("content", ""))})
+            out.append(
+                {
+                    "role": str(m.get("role", "user")),
+                    "content": str(m.get("content", "")),
+                }
+            )
     return out
 
 
@@ -125,11 +127,16 @@ class OllamaProvider(LLMProvider):
     name = "ollama"
 
     def __init__(self, client: Any = None):
-        if client is None:
-            from brain.llm.client import get_llm_client
+        self._injected_client = client
 
-            client = get_llm_client()
-        self._client = client
+    @property
+    def _client(self) -> Any:
+        # Providers may be retained by the service registry across profile changes.
+        if self._injected_client is not None:
+            return self._injected_client
+        from brain.llm.client import get_llm_client
+
+        return get_llm_client()
 
     def complete(
         self,
@@ -144,7 +151,8 @@ class OllamaProvider(LLMProvider):
 
         t0 = time.time()
         try:
-            text = self._client.complete(
+            client = self._client
+            text = client.complete(
                 prompt,
                 system=system,
                 temperature=temperature,
@@ -155,14 +163,14 @@ class OllamaProvider(LLMProvider):
             if text is None:
                 return LLMCompletion(
                     text="",
-                    model=model or getattr(self._client.config, "model", ""),
+                    model=model or getattr(client.config, "model", ""),
                     provider=self.name,
                     latency_ms=latency,
                     error="no_response",
                 )
             return LLMCompletion(
                 text=text,
-                model=model or getattr(self._client.config, "model", ""),
+                model=model or getattr(client.config, "model", ""),
                 provider=self.name,
                 latency_ms=latency,
             )
@@ -189,7 +197,8 @@ class OllamaProvider(LLMProvider):
         t0 = time.time()
         msgs = _normalize_messages(messages)
         try:
-            text = self._client.chat(
+            client = self._client
+            text = client.chat(
                 msgs,
                 temperature=temperature,
                 max_tokens=max_tokens,
@@ -199,14 +208,14 @@ class OllamaProvider(LLMProvider):
             if text is None:
                 return LLMCompletion(
                     text="",
-                    model=model or getattr(self._client.config, "model", ""),
+                    model=model or getattr(client.config, "model", ""),
                     provider=self.name,
                     latency_ms=latency,
                     error="no_response",
                 )
             return LLMCompletion(
                 text=text,
-                model=model or getattr(self._client.config, "model", ""),
+                model=model or getattr(client.config, "model", ""),
                 provider=self.name,
                 latency_ms=latency,
             )

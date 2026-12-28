@@ -4,7 +4,9 @@ from evaluation.metrics import EvaluationMetrics
 
 
 def test_keyword_coverage():
-    s = EvaluationMetrics.keyword_coverage("süni intellekt öyrənir", ["intellekt", "öyrən"])
+    s = EvaluationMetrics.keyword_coverage(
+        "süni intellekt öyrənir", ["intellekt", "öyrən"]
+    )
     assert s == 1.0
 
 
@@ -36,3 +38,20 @@ def test_brain_state():
     st = brain.get_state()
     assert st["cycle_count"] >= 1
     assert "working_memory_size" in st
+
+
+def test_offline_template_is_not_model_evidence(monkeypatch):
+    from types import SimpleNamespace
+
+    from brain.reasoning.engine import ReasoningEngine
+
+    engine = ReasoningEngine(persist_traces=False)
+    monkeypatch.setattr(engine, "_try_curriculum", lambda query: None)
+    monkeypatch.setattr(engine, "_retrieve", lambda *args: [])
+    engine._brain = SimpleNamespace(
+        think=lambda *args, **kwargs: {"llm_used": False, "conclusion": "template"}
+    )
+    result = engine.reason("unanswered")
+    assert result["answer"] == "UNKNOWN"
+    assert result["source"] == "unknown"
+    assert not result["llm_used"] and not result["evidence"]

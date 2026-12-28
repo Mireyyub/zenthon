@@ -3,6 +3,7 @@ brain/planning/dag_runner.py — Async DAG execution engine.
 Source: Drive Leon.təlim dag_runner.py, adapted for zenthon.
 Pure asyncio + topological waves. No extra deps beyond stdlib.
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -91,9 +92,17 @@ class DAGRunner:
         done_results: dict[str, Any] = {}
 
         for wave_idx, wave in enumerate(waves, 1):
-            logger.info(f"[DAGRunner] Dalğa {wave_idx}/{len(waves)}: {[n.id for n in wave]}")
+            logger.info(
+                f"[DAGRunner] Dalğa {wave_idx}/{len(waves)}: {[n.id for n in wave]}"
+            )
             if on_event:
-                on_event({"event": "wave_start", "wave": wave_idx, "nodes": [n.id for n in wave]})
+                on_event(
+                    {
+                        "event": "wave_start",
+                        "wave": wave_idx,
+                        "nodes": [n.id for n in wave],
+                    }
+                )
 
             tasks = []
             for node in wave:
@@ -138,7 +147,9 @@ class DAGRunner:
             else:
                 loop = asyncio.get_event_loop()
                 result = await asyncio.wait_for(
-                    loop.run_in_executor(None, lambda: node.func(dep_results=dep_results)),
+                    loop.run_in_executor(
+                        None, lambda: node.func(dep_results=dep_results)
+                    ),
                     timeout=node.timeout_s,
                 )
 
@@ -146,12 +157,14 @@ class DAGRunner:
             node.status = "done"
 
             if on_event:
-                on_event({
-                    "event": "node_done",
-                    "node_id": node.id,
-                    "label": node.label,
-                    "duration": node.duration_s,
-                })
+                on_event(
+                    {
+                        "event": "node_done",
+                        "node_id": node.id,
+                        "label": node.label,
+                        "duration": node.duration_s,
+                    }
+                )
 
         except asyncio.TimeoutError:
             node.status = "failed"
@@ -172,7 +185,8 @@ class DAGRunner:
 
         while True:
             wave = [
-                n for n in nodes
+                n
+                for n in nodes
                 if n.id not in done_ids and all(dep in done_ids for dep in n.depends_on)
             ]
             if not wave:
@@ -198,16 +212,15 @@ class DAGRunner:
     ) -> DAGRun:
         """Sync wrapper for non-async contexts."""
         try:
-            loop = asyncio.get_event_loop()
-            if loop.is_running():
-                import concurrent.futures
-                with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
-                    return pool.submit(
-                        lambda: asyncio.run(self.run_dag(nodes, run_id, on_event))
-                    ).result()
+            asyncio.get_running_loop()
         except RuntimeError:
-            pass
-        return asyncio.run(self.run_dag(nodes, run_id, on_event))
+            return asyncio.run(self.run_dag(nodes, run_id, on_event))
+        import concurrent.futures
+
+        with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
+            return pool.submit(
+                lambda: asyncio.run(self.run_dag(nodes, run_id, on_event))
+            ).result()
 
     def get_history(self) -> list[dict]:
         return [

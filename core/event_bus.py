@@ -7,12 +7,12 @@ Legacy publish(str, payload) unchanged.
 
 from __future__ import annotations
 
-from typing import Any, Callable, Dict, List, Optional, Union
-from collections import defaultdict
-from dataclasses import dataclass, field
-from datetime import datetime
 import threading
 import uuid
+from collections import defaultdict
+from dataclasses import dataclass, field
+from datetime import datetime, timezone
+from typing import Any, Callable, Dict, List, Optional, Union
 
 from core.logger import logger
 
@@ -30,7 +30,7 @@ class Event:
     payload: Dict[str, Any] = field(default_factory=dict)
     source: str = "system"
     event_id: str = field(default_factory=lambda: str(uuid.uuid4())[:12])
-    timestamp: datetime = field(default_factory=datetime.now)
+    timestamp: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
     correlation_id: Optional[str] = None
 
     def to_dict(self) -> Dict[str, Any]:
@@ -62,13 +62,18 @@ def _normalize_name(event_name: EventNameLike) -> str:
 
 
 class EventBus:
-    """Thread-safe in-process event bus."""
+    """Thread-safe event bus with a bounded, safe projection for local clients."""
 
-    def __init__(self):
+    def __init__(
+        self, max_history: Optional[int] = None, read_model: Optional[Any] = None
+    ):
+        from core.event_store import EventReadModel
+
         self._handlers: Dict[str, List[Handler]] = defaultdict(list)
         self._lock = threading.RLock()
         self._history: List[Event] = []
-        self._max_history = 500
+        self._read_model = read_model or EventReadModel.from_config()
+        self._max_history = max_history or self._read_model.max_records
 
     def subscribe(self, event_name: EventNameLike, handler: Handler) -> None:
         name = _normalize_name(event_name)
@@ -104,6 +109,12 @@ class EventBus:
                 self._history = self._history[-self._max_history :]
             handlers = list(self._handlers.get(name, []))
             handlers += list(self._handlers.get("*", []))
+
+        try:
+            self._read_model.record(event)
+        except Exception as e:
+            # Observability must not make a successful cognitive operation fail.
+            logger.warning(f"EventBus read model write failed: {e}")
 
         for h in handlers:
             try:
@@ -145,10 +156,25 @@ class EventBus:
                 items = [e for e in items if e.name == n]
             return items[-limit:]
 
+    def get_public_feed(
+        self, limit: int = 50, after_event_id: Optional[str] = None
+    ) -> Dict[str, Any]:
+        """Return the sanitized operational projection for GUI/API consumers."""
+        return self._read_model.feed(limit=limit, after_event_id=after_event_id)
+
+    def reconfigure_read_model(self) -> None:
+        """Apply a completed local desktop profile without restarting the process."""
+        from core.event_store import EventReadModel
+
+        with self._lock:
+            self._read_model = EventReadModel.from_config()
+            self._max_history = self._read_model.max_records
+
     def clear(self) -> None:
         with self._lock:
             self._handlers.clear()
             self._history.clear()
+            self._read_model.clear()
 
 
 # Global bus

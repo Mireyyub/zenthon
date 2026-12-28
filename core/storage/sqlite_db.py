@@ -89,24 +89,21 @@ CREATE TABLE IF NOT EXISTS audit_log (
 """
 
 _local = threading.local()
-_path_lock = threading.Lock()
-_resolved_path: Optional[Path] = None
 
 
 def db_path() -> Path:
-    global _resolved_path
-    with _path_lock:
-        if _resolved_path is not None:
-            return _resolved_path
-        try:
-            from core.config import config
+    from core.config import config
 
-            p = Path(config.path.leon_dir) / "leon.db"
-        except Exception:
-            p = Path("data/leon/leon.db")
-        p.parent.mkdir(parents=True, exist_ok=True)
-        _resolved_path = p
-        return p
+    return Path(config.path.leon_dir) / "leon.db"
+
+
+def close_connection() -> None:
+    """Release this thread's SQLite handles before switching or removing a database."""
+    conn = getattr(_local, "conn", None)
+    if conn is not None:
+        conn.close()
+        _local.conn = None
+        _local.conn_key = None
 
 
 def get_connection(path: Optional[Path | str] = None) -> sqlite3.Connection:
@@ -117,11 +114,7 @@ def get_connection(path: Optional[Path | str] = None) -> sqlite3.Connection:
     conn_key = getattr(_local, "conn_key", None)
     if conn is not None and conn_key == key:
         return conn
-    if conn is not None:
-        try:
-            conn.close()
-        except Exception:
-            pass
+    close_connection()
     p.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(str(p), check_same_thread=False, timeout=30.0)
     conn.row_factory = sqlite3.Row
@@ -171,9 +164,12 @@ class LeonSQLite:
 
     def stats(self) -> dict[str, Any]:
         c = self.conn
+
         def _count(table: str) -> int:
             try:
-                return int(c.execute(f"SELECT COUNT(*) AS n FROM {table}").fetchone()["n"])
+                return int(
+                    c.execute(f"SELECT COUNT(*) AS n FROM {table}").fetchone()["n"]
+                )
             except Exception:
                 return 0
 

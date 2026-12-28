@@ -7,8 +7,8 @@ from __future__ import annotations
 import asyncio
 from typing import Any, Callable, Dict, Optional, Union
 
-from core.logger import logger
 from core.event_bus import event_bus
+from core.logger import logger
 
 
 class Orchestrator:
@@ -57,10 +57,11 @@ class BrainOrchestrator:
 
     @property
     def archival(self):
-        if self._archival is None:
-            from memory.archival import ArchivalMemory
+        from memory.archival import ArchivalMemory, archival_path
 
-            self._archival = ArchivalMemory()
+        path = archival_path()
+        if self._archival is None or self._archival.path != path:
+            self._archival = ArchivalMemory(path)
         return self._archival
 
     @property
@@ -172,7 +173,11 @@ class BrainOrchestrator:
                 if agent_result.success and agent_result.output is not None:
                     result["agent_output"] = agent_result.output
             except Exception as e:
-                result["agent"] = {"type": agent_type, "success": False, "error": str(e)}
+                result["agent"] = {
+                    "type": agent_type,
+                    "success": False,
+                    "error": str(e),
+                }
 
         if self._hitl:
             accepted = self._hitl(result)
@@ -195,7 +200,11 @@ class BrainOrchestrator:
                 importance=float(result.get("confidence", 0.5)),
             )
 
-        if self.memory and result.get("conclusion") and result.get("conclusion") != "UNKNOWN":
+        if (
+            self.memory
+            and result.get("conclusion")
+            and result.get("conclusion") != "UNKNOWN"
+        ):
             try:
                 self.memory.remember(str(result["conclusion"])[:500], kind="vector")
             except Exception:
@@ -207,7 +216,11 @@ class BrainOrchestrator:
 
                 cp_id = checkpoint_store.save(
                     checkpoint_name,
-                    {"result": result, "session": self.session.history(20), "goal": goal},
+                    {
+                        "result": result,
+                        "session": self.session.history(20),
+                        "goal": goal,
+                    },
                 )
                 result["checkpoint_id"] = cp_id
             except Exception as e:
@@ -245,7 +258,9 @@ class BrainOrchestrator:
             "memory_stats": self.memory.stats() if self.memory else {},
             "session_turns": len(self.session.turns),
             "archival_count": self.archival.count(),
-            "knowledge": self.knowledge.graph.stats()
-            if self.knowledge and hasattr(self.knowledge, "graph")
-            else {},
+            "knowledge": (
+                self.knowledge.graph.stats()
+                if self.knowledge and hasattr(self.knowledge, "graph")
+                else {}
+            ),
         }

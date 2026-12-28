@@ -8,11 +8,12 @@ Ship a **user-level Windows install** that starts Leon without requiring develop
 
 | Item | Status |
 |------|--------|
-| `leon_desktop.py` entry | Yes |
+| `zenthon_desktop.py` packaged entry | Tkinter with an in-process loopback API |
+| `leon_desktop.py` source entry | Tkinter with a supervised API process |
 | PyInstaller script | `scripts/build_windows.ps1` |
 | NSIS installer script | `windows/Zenthon.nsi` |
 | Portable CMD launchers | `windows/Leon.cmd`, `Leon-API.cmd` |
-| Supervised local API | via `core.supervisor` |
+| API-only launcher | `Zenthon.exe --api` when installed, `core.supervisor` from source |
 | Tauri `.msi` / WebView2 product | **Not yet** (seed only) |
 
 ## Developer build
@@ -21,6 +22,13 @@ Ship a **user-level Windows install** that starts Leon without requiring develop
 .\scripts\build_windows.ps1
 .\scripts\build_windows.ps1 -Installer   # requires NSIS
 ```
+
+The default build creates an isolated environment with `requirements-full.txt`
+and `requirements-windows-build.txt`. Use `-SkipVenv` to package an already
+prepared Python environment, e.g. the core dependencies plus PyInstaller.
+The build waits for both `--smoke` and `--bridge-smoke` before creating an
+installer. Smoke checks use `build/smoke/` for their data. Use `-SkipSmoke`
+only for a diagnostic build.
 
 ## End-user after install
 

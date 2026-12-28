@@ -6,38 +6,45 @@ Working / session qısa qalır; vacib bilik buraya köçürülür.
 
 from __future__ import annotations
 
-from typing import Any, Dict, List, Optional
-from datetime import datetime
 import hashlib
-import json
+from datetime import datetime
 from pathlib import Path
+from typing import Any, Dict, List, Optional
 
 from core.logger import logger
+from core.persistence import read_json, write_json
+
+
+def archival_path() -> Path:
+    from core.config import config
+
+    return Path(config.path.memory_dir) / "archival.json"
 
 
 class ArchivalMemory:
-    def __init__(self, path: str = ".zenthon_archival.json"):
-        self.path = Path(path)
+    def __init__(self, path: Path | str | None = None):
+        self.path = Path(path) if path is not None else archival_path()
         self._store: Dict[str, Dict[str, Any]] = {}
         self._load()
 
     def _load(self) -> None:
-        if self.path.exists():
-            try:
-                self._store = json.loads(self.path.read_text(encoding="utf-8"))
-            except Exception:
-                self._store = {}
+        stored = read_json(self.path, default={})
+        if isinstance(stored, dict):
+            self._store = {
+                key: item
+                for key, item in stored.items()
+                if isinstance(item, dict) and isinstance(item.get("text"), str)
+            }
 
     def _save(self) -> None:
         try:
-            self.path.write_text(
-                json.dumps(self._store, ensure_ascii=False, indent=2),
-                encoding="utf-8",
-            )
+            write_json(self.path, self._store)
         except Exception as e:
             logger.warning(f"Archival save failed: {e}")
 
-    def store(self, text: str, tags: Optional[List[str]] = None, importance: float = 0.5) -> str:
+    def store(
+        self, text: str, tags: Optional[List[str]] = None, importance: float = 0.5
+    ) -> str:
         key = hashlib.md5(text.encode()).hexdigest()[:12]
         self._store[key] = {
             "text": text,
@@ -62,7 +69,8 @@ class ArchivalMemory:
         for _, item in scored[:top_k]:
             item["access_count"] = item.get("access_count", 0) + 1
             results.append(item["text"])
-        self._save()
+        if results:
+            self._save()
         return results
 
     def count(self) -> int:

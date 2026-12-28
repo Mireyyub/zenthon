@@ -5,7 +5,12 @@ from __future__ import annotations
 
 import json
 import sys
+from pathlib import Path
 from typing import Any, Dict, List
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
 
 def step(name: str, fn) -> Dict[str, Any]:
@@ -20,7 +25,7 @@ def main() -> int:
     results: List[Dict[str, Any]] = []
 
     def p1():
-        from knowledge.registry import get_fact_store, get_graph, reload_all
+        from knowledge.registry import get_fact_store, get_graph
 
         fs = get_fact_store()
         fid = fs.add("VERIFY_PHASE1_FACT", source="verify", confidence=1.0)
@@ -31,7 +36,12 @@ def main() -> int:
         b = kg.add_node("verify_node_b")
         kg.add_edge(a, b, "related_to")
         integ = kg.validate_integrity()
-        return {"fact_id": fid, "persist_ok": found, "graph": kg.stats(), "integrity": integ}
+        return {
+            "fact_id": fid,
+            "persist_ok": found,
+            "graph": kg.stats(),
+            "integrity": integ,
+        }
 
     def p2():
         from curriculum import CurriculumEngine
@@ -55,11 +65,13 @@ def main() -> int:
         }
 
     def p4():
-        from memory.retrieve import retrieve
         from learning.engine import LearningEngine
+        from memory.retrieve import retrieve
 
         le = LearningEngine()
-        rec = le.observe("VERIFY validated claim about objects", source="verify", confidence=0.95)
+        rec = le.observe(
+            "VERIFY validated claim about objects", source="verify", confidence=0.95
+        )
         ret = retrieve("obyekt", top_k=3)
         return {"learning_status": rec.status, "retrieve_keys": list(ret.keys())}
 
@@ -76,7 +88,7 @@ def main() -> int:
         return {"prod_agents": prod, "tools": len(tools), "react_ok": res.success}
 
     def p6():
-        from brain.planning import curriculum_learn_plan, Planner
+        from brain.planning import Planner, curriculum_learn_plan
 
         plan = curriculum_learn_plan("01")
         ordered = Planner().ordered_tasks(plan)
@@ -86,7 +98,10 @@ def main() -> int:
         from interfaces.api.health import health_report
 
         h = health_report()
-        return {"health_ok": h.get("ok"), "components": list((h.get("components") or {}).keys())}
+        return {
+            "health_ok": h.get("ok"),
+            "components": list((h.get("components") or {}).keys()),
+        }
 
     def p8():
         from integrations.omniverse import OmniverseBridge

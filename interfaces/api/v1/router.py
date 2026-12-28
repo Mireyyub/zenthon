@@ -7,10 +7,11 @@ Tasks: durable SQLite when available.
 
 from __future__ import annotations
 
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict
 
 from fastapi import APIRouter, HTTPException, Query
 
+from interfaces.api.errors import raise_operation_error
 from interfaces.api.v1.schemas import (
     AgentRunBody,
     AudioBody,
@@ -39,7 +40,8 @@ def v1_health() -> Dict[str, Any]:
 
     report = health_report()
     try:
-        from native_core import health_report as native_health, desktop_status
+        from native_core import desktop_status
+        from native_core import health_report as native_health
 
         report.setdefault("components", {})["native_core"] = native_health()
         report.setdefault("components", {})["desktop"] = desktop_status()
@@ -55,7 +57,7 @@ def v1_status() -> Dict[str, Any]:
 
         return leon_status()
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        raise_operation_error(e)
 
 
 @api_v1_router.get("/system/status")
@@ -71,7 +73,7 @@ def v1_system_desktop() -> Dict[str, Any]:
 
         return desktop_status()
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        raise_operation_error(e)
 
 
 @api_v1_router.get("/system/supervisor")
@@ -82,7 +84,7 @@ def v1_system_supervisor() -> Dict[str, Any]:
 
         return supervisor_status()
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        raise_operation_error(e)
 
 
 @api_v1_router.get("/native-core/status")
@@ -113,7 +115,9 @@ def v1_chat(body: ChatBody) -> Dict[str, Any]:
         from brain.orchestrator import BrainOrchestrator
         from core.config import config
 
-        orch = BrainOrchestrator(brain_name=getattr(config, "ai_name", "Leon") or "Leon")
+        orch = BrainOrchestrator(
+            brain_name=getattr(config, "ai_name", "Leon") or "Leon"
+        )
         result = orch.run(
             body.message,
             goal=body.goal,
@@ -125,7 +129,7 @@ def v1_chat(body: ChatBody) -> Dict[str, Any]:
         out["session_id"] = body.session_id
         return out
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        raise_operation_error(e)
 
 
 @api_v1_router.post("/think")
@@ -134,7 +138,9 @@ def v1_think(body: ThinkBody) -> Dict[str, Any]:
         from brain.orchestrator import BrainOrchestrator
         from core.config import config
 
-        orch = BrainOrchestrator(brain_name=getattr(config, "ai_name", "Leon") or "Leon")
+        orch = BrainOrchestrator(
+            brain_name=getattr(config, "ai_name", "Leon") or "Leon"
+        )
         result = orch.run(
             body.query,
             goal=body.goal,
@@ -144,7 +150,7 @@ def v1_think(body: ThinkBody) -> Dict[str, Any]:
         )
         return _think_payload(result)
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        raise_operation_error(e)
 
 
 @api_v1_router.post("/reason")
@@ -159,7 +165,7 @@ def v1_reason(body: ReasonBody) -> Dict[str, Any]:
             use_brain=body.use_brain,
         )
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        raise_operation_error(e)
 
 
 @api_v1_router.post("/cycle")
@@ -177,7 +183,7 @@ def v1_cycle(body: CycleBody) -> Dict[str, Any]:
             reflect=body.reflect,
         )
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        raise_operation_error(e)
 
 
 @api_v1_router.get("/agents")
@@ -185,17 +191,15 @@ def v1_list_agents() -> Dict[str, Any]:
     try:
         from agents.manager import agent_manager
 
-        names = list(getattr(agent_manager, "list_agents", lambda: [])() or [])
-        if not names and hasattr(agent_manager, "_agents"):
-            names = list(getattr(agent_manager, "_agents", {}).keys())
-        production = ["react", "coding"]
+        names = agent_manager.list_types()
+        production = agent_manager.list_types(production_only=True)
         return {
-            "agents": names or production,
+            "agents": names,
             "production": production,
             "experimental": [n for n in names if n not in production],
         }
     except Exception as e:
-        return {"agents": ["react", "coding"], "production": ["react", "coding"], "error": str(e)}
+        raise_operation_error(e)
 
 
 @api_v1_router.post("/agents/run")
@@ -204,9 +208,18 @@ def v1_agent_run(body: AgentRunBody) -> Dict[str, Any]:
         from agents.manager import agent_manager
 
         agent = agent_manager.get(body.agent)
-        if agent is None:
-            raise HTTPException(status_code=404, detail=f"agent not found: {body.agent}")
-        result = agent.run(body.task, context=body.context or {})
+        temporary = agent is None
+        if temporary:
+            if body.agent not in agent_manager.list_types(production_only=True):
+                raise HTTPException(
+                    status_code=404, detail=f"agent not found: {body.agent}"
+                )
+            agent = agent_manager.create(body.agent, allow_experimental=False)
+        try:
+            result = agent_manager.run(agent.id, body.task, context=body.context)
+        finally:
+            if temporary:
+                agent_manager.remove(agent.id)
         if hasattr(result, "__dict__"):
             return {
                 "success": getattr(result, "success", False),
@@ -219,7 +232,7 @@ def v1_agent_run(body: AgentRunBody) -> Dict[str, Any]:
     except HTTPException:
         raise
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        raise_operation_error(e)
 
 
 @api_v1_router.post("/agents/orchestrate")
@@ -227,9 +240,11 @@ def v1_orchestrate(body: OrchestrateBody) -> Dict[str, Any]:
     try:
         from agents.unified_orchestrator import unified_orchestrator
 
-        return unified_orchestrator.run(body.task, agents=body.agents, context=body.context)
+        return unified_orchestrator.run(
+            body.task, agents=body.agents, context=body.context
+        )
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        raise_operation_error(e)
 
 
 @api_v1_router.post("/agents/crew")
@@ -237,10 +252,12 @@ def v1_crew(body: CrewBody) -> Dict[str, Any]:
     try:
         from agents.crew import run_crew
 
-        tasks = [{"description": body.goal, "agent": a} for a in (body.agents or ["react"])]
+        tasks = [
+            {"description": body.goal, "agent": a} for a in (body.agents or ["react"])
+        ]
         return run_crew(body.goal, tasks, mode=body.mode)
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        raise_operation_error(e)
 
 
 @api_v1_router.get("/tasks")
@@ -287,7 +304,7 @@ def v1_storage_migrate() -> Dict[str, Any]:
 
         return migrate_json_to_sqlite()
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        raise_operation_error(e)
 
 
 @api_v1_router.post("/memory/retrieve")
@@ -295,12 +312,12 @@ def v1_memory_retrieve(body: RetrieveBody) -> Dict[str, Any]:
     try:
         from memory.retrieve import retrieve
 
-        hits = retrieve(body.query, limit=body.limit)
+        hits = retrieve(body.query, top_k=body.limit)
         if isinstance(hits, dict):
             return hits
         return {"query": body.query, "results": hits}
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        raise_operation_error(e)
 
 
 @api_v1_router.get("/knowledge/facts")
@@ -321,7 +338,7 @@ def v1_facts(limit: int = Query(20, ge=1, le=200)) -> Dict[str, Any]:
                 out.append({"value": str(f)})
         return {"facts": out, "count": len(out)}
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        raise_operation_error(e)
 
 
 @api_v1_router.get("/knowledge/graph")
@@ -333,7 +350,7 @@ def v1_graph_stats() -> Dict[str, Any]:
         stats = g.stats() if hasattr(g, "stats") else {}
         return {"graph": stats, "ok": True}
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        raise_operation_error(e)
 
 
 @api_v1_router.get("/volumes")
@@ -350,14 +367,14 @@ def v1_volumes() -> Dict[str, Any]:
                 items.append({"volume": vid, "error": str(e)})
         return {"volumes": items}
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        raise_operation_error(e)
 
 
 @api_v1_router.post("/teach")
 def v1_teach(body: TeachBody) -> Dict[str, Any]:
     try:
-        from curriculum import CurriculumEngine
         from core.bootstrap import save_state
+        from curriculum import CurriculumEngine
 
         eng = CurriculumEngine()
         if body.teach_volume or (body.volume_id and not body.lesson_id):
@@ -370,7 +387,7 @@ def v1_teach(body: TeachBody) -> Dict[str, Any]:
             pass
         return report
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        raise_operation_error(e)
 
 
 @api_v1_router.post("/self/improve")
@@ -380,24 +397,17 @@ def v1_self_improve(body: SelfImproveBody) -> Dict[str, Any]:
 
         return sync_self_learning(topic=body.topic, apply=body.apply)
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        raise_operation_error(e)
 
 
 @api_v1_router.get("/self/view")
 def v1_self_view() -> Dict[str, Any]:
     try:
-        from brain.self_view import SelfView
+        from brain.self_view import body_map
 
-        sv = SelfView()
-        if hasattr(sv, "summary"):
-            return {"view": sv.summary()}
-        if hasattr(sv, "body_map"):
-            return {"view": sv.body_map()}
-        if hasattr(sv, "organs"):
-            return {"view": {"organs": list(sv.organs()) if callable(sv.organs) else sv.organs}}
-        return {"view": {"status": "available", "hint": "use CLI: self body"}}
+        return {"view": body_map()}
     except Exception as e:
-        return {"view": None, "error": str(e)}
+        raise_operation_error(e)
 
 
 @api_v1_router.get("/models")
@@ -439,10 +449,11 @@ def v1_tool_call(body: ToolCallBody) -> Dict[str, Any]:
     try:
         from security import safe_tool_call
 
-        result = safe_tool_call(body.name, body.args or {})
+        # HTTP clients are ordinary users, never trusted agents or approvers.
+        result = safe_tool_call(body.name, body.args, user="default")
         return {"name": body.name, "result": result, "gated": True}
     except Exception as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise_operation_error(e)
 
 
 @api_v1_router.post("/media/understand")
@@ -454,7 +465,7 @@ def v1_media_understand(body: MediaUnderstandBody) -> Dict[str, Any]:
             body.path, question=body.question, use_vlm=body.use_vlm, inject_facts=False
         )
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        raise_operation_error(e)
 
 
 @api_v1_router.post("/media/generate")
@@ -470,13 +481,13 @@ def v1_media_generate(body: MediaGenerateBody) -> Dict[str, Any]:
             seed=body.seed,
         )
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        raise_operation_error(e)
 
 
 @api_v1_router.post("/audio")
 def v1_audio(body: AudioBody) -> Dict[str, Any]:
     try:
-        from multimodal.audio import understand_speech, generate_speech, audio_available
+        from multimodal.audio import audio_available, generate_speech, understand_speech
 
         if body.mode == "status":
             return audio_available()
@@ -490,7 +501,7 @@ def v1_audio(body: AudioBody) -> Dict[str, Any]:
     except HTTPException:
         raise
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        raise_operation_error(e)
 
 
 @api_v1_router.get("/")
@@ -505,6 +516,7 @@ def v1_index() -> Dict[str, Any]:
             "GET  /system/desktop",
             "GET  /system/supervisor",
             "GET  /native-core/status",
+            "GET  /native-core/events",
             "POST /chat",
             "POST /think",
             "POST /reason",

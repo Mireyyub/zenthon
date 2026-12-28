@@ -29,11 +29,11 @@ classifiers = [
 python = "^3.10"
 fastapi = ">=0.100.0"
 uvicorn = ">=0.22.0"
+websockets = ">=11.0"
 pydantic = ">=2.0.0"
 httpx = ">=0.24.0"
 numpy = ">=1.24.0"
 pandas = ">=2.0.0"
-Pillow = ">=9.0.0"
 psutil = ">=5.8.0"
 
 [tool.poetry.group.dev.dependencies]
@@ -42,7 +42,11 @@ pytest-cov = ">=4.0"
 black = ">=22.0"
 isort = ">=5.10"
 
+[tool.poetry.group.optional]
+optional = true
+
 [tool.poetry.group.optional.dependencies]
+Pillow = ">=9.0.0"
 # Classic ML demos (LEGACY) — not required for cognitive core
 scikit-learn = ">=1.4.0"
 torch = ">=2.2.0"
@@ -55,7 +59,7 @@ opencv-python = ">=4.9.0"
 
 [tool.poetry.scripts]
 zenthon-cli = "interfaces.cli.main_cli:main"
-zenthon-gui = "interfaces.gui.main_gui:run_gui"
+zenthon-gui = "interfaces.desktop.runtime:run_desktop"
 zenthon-api = "interfaces.api.main:run"
 
 [tool.black]
@@ -89,7 +93,7 @@ ensure_newline_before_comments = true
 testpaths = ["tests"]
 python_files = ["test_*.py"]
 python_functions = ["test_*"]
-addopts = "-v --cov=core --cov=brain --cov=agents --cov=knowledge --cov=memory --cov=security --cov=interfaces"
+addopts = "-v"
 
 [tool.flake8]
 max-line-length = 88

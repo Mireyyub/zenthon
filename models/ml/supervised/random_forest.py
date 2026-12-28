@@ -3,10 +3,11 @@ Random Forest Model
 Random Forest classifier and regressor implementation.
 """
 
-import numpy as np
 import random
-from typing import List, Optional, Union
 from collections import Counter
+from typing import Optional
+
+import numpy as np
 
 from core.logger import logger
 
@@ -43,9 +44,11 @@ class DecisionTree:
         n_classes = len(np.unique(y))
 
         # Stopping conditions
-        if (self.max_depth is not None and depth >= self.max_depth) or \
-           (n_samples < self.min_samples_split) or \
-           (n_classes == 1):
+        if (
+            (self.max_depth is not None and depth >= self.max_depth)
+            or (n_samples < self.min_samples_split)
+            or (n_classes == 1)
+        ):
             leaf_value = self._most_common_label(y)
             return {"leaf": True, "value": leaf_value, "samples": n_samples}
 
@@ -56,7 +59,9 @@ class DecisionTree:
             return {"leaf": True, "value": leaf_value, "samples": n_samples}
 
         # Split the data
-        left_idxs, right_idxs = self._split(X, best_split["feature"], best_split["threshold"])
+        left_idxs, right_idxs = self._split(
+            X, best_split["feature"], best_split["threshold"]
+        )
         left = self._grow_tree(X[left_idxs], y[left_idxs], depth + 1)
         right = self._grow_tree(X[right_idxs], y[right_idxs], depth + 1)
 
@@ -77,10 +82,16 @@ class DecisionTree:
         # Sample a subset of features (for Random Forest)
         feature_idxs = random.sample(range(n_features), int(np.sqrt(n_features)))
 
+        # Compute the parent once per node. Dense class IDs also support string
+        # labels and avoid allocating an array up to the largest raw label.
+        _, labels = np.unique(y, return_inverse=True)
+        parent_entropy = self._entropy(labels)
         for feature_idx in feature_idxs:
-            thresholds = np.unique(X[:, feature_idx])
+            thresholds = np.unique(X[:, feature_idx])[:-1]
             for threshold in thresholds:
-                gain = self._information_gain(X, y, feature_idx, threshold)
+                gain = self._information_gain(
+                    X, labels, feature_idx, threshold, parent_entropy
+                )
                 if gain > best_gain:
                     best_gain = gain
                     best_split = {
@@ -91,22 +102,31 @@ class DecisionTree:
 
         return best_split
 
-    def _information_gain(self, X: np.ndarray, y: np.ndarray, feature_idx: int, threshold: float) -> float:
+    def _information_gain(
+        self,
+        X: np.ndarray,
+        y: np.ndarray,
+        feature_idx: int,
+        threshold: float,
+        parent_entropy: Optional[float] = None,
+    ) -> float:
         """Calculate information gain for a split."""
         # Parent entropy
-        parent_entropy = self._entropy(y)
+        if parent_entropy is None:
+            parent_entropy = self._entropy(y)
 
         # Split the data
         left_idxs, right_idxs = self._split(X, feature_idx, threshold)
 
-        if len(left_idxs) == 0 or len(right_idxs) == 0:
+        if min(len(left_idxs), len(right_idxs)) < self.min_samples_leaf:
             return 0
 
         # Weighted child entropy
         n = len(y)
         n_left, n_right = len(left_idxs), len(right_idxs)
-        child_entropy = (n_left / n) * self._entropy(y[left_idxs]) + \
-                        (n_right / n) * self._entropy(y[right_idxs])
+        child_entropy = (n_left / n) * self._entropy(y[left_idxs]) + (
+            n_right / n
+        ) * self._entropy(y[right_idxs])
 
         # Information gain
         return parent_entropy - child_entropy
@@ -120,8 +140,8 @@ class DecisionTree:
     def _entropy(self, y: np.ndarray) -> float:
         """Calculate entropy of a label distribution."""
         hist = np.bincount(y)
-        ps = hist / len(y)
-        return -np.sum([p * np.log2(p) for p in ps if p > 0])
+        ps = hist[hist > 0] / len(y)
+        return -float(ps @ np.log2(ps))
 
     def _most_common_label(self, y: np.ndarray) -> int:
         """Get the most common label in a set."""
@@ -149,7 +169,7 @@ class DecisionTree:
 class RandomForest:
     """
     Random Forest classifier.
-    
+
     An ensemble learning method that operates by constructing multiple decision trees.
     """
 
@@ -224,7 +244,9 @@ class RandomForest:
         """
         predictions = np.array([tree.predict(X) for tree in self.trees])
         # Majority vote
-        return np.array([Counter(predictions[:, i]).most_common(1)[0][0] for i in range(X.shape[0])])
+        return np.array(
+            [Counter(predictions[:, i]).most_common(1)[0][0] for i in range(X.shape[0])]
+        )
 
     def predict_proba(self, X: np.ndarray) -> np.ndarray:
         """

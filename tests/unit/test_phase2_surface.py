@@ -4,16 +4,16 @@ from __future__ import annotations
 
 
 def test_public_imports_smoke():
-    from core import config, logger, event_bus
-    from brain import BrainOrchestrator, reasoning_engine, ReasoningEngine
+    from agents import AgentResult, BaseAgent, agent_manager
+    from brain import BrainOrchestrator, ReasoningEngine, reasoning_engine
+    from brain.llm import MockProvider, get_llm_provider
+    from core import config, event_bus, logger
+    from core.contracts import AgentMessage, EventName, Task
+    from curriculum import CurriculumEngine
     from knowledge import get_fact_store, get_graph
     from memory import MemoryManager, retrieve
-    from curriculum import CurriculumEngine
-    from agents import agent_manager, BaseAgent, AgentResult
     from security import safe_tool_call, tool_allowlist
     from tools import tool_registry
-    from core.contracts import Task, EventName, AgentMessage
-    from brain.llm import get_llm_provider, MockProvider
 
     assert config is not None
     assert logger is not None
@@ -42,7 +42,9 @@ def test_public_imports_smoke():
 def test_api_default_bind_is_localhost():
     from interfaces.api import main as api_main
 
-    assert api_main._default_host() == "127.0.0.1" or isinstance(api_main._default_host(), str)
+    assert api_main._default_host() == "127.0.0.1" or isinstance(
+        api_main._default_host(), str
+    )
     # Without env override, must be loopback
     import os
 
@@ -55,12 +57,13 @@ def test_api_default_bind_is_localhost():
 def test_api_version_aligned():
     from interfaces.api.main import app
 
-    assert app.version.startswith("0.7")
+    assert app.version == "0.8.0"
 
 
 def test_deprecation_helper():
     import warnings
-    from core.deprecation import warn_legacy, deprecated
+
+    from core.deprecation import deprecated, warn_legacy
 
     with warnings.catch_warnings(record=True) as w:
         warnings.simplefilter("always")
@@ -80,4 +83,4 @@ def test_deprecation_helper():
 def test_brain_version():
     import brain
 
-    assert brain.__version__ == "0.7.0"
+    assert brain.__version__ == "0.8.0"

@@ -13,12 +13,15 @@ CORS: localhost Vite UI (Phase 9).
 
 from __future__ import annotations
 
+import ipaddress
 import os
 from typing import Any, Dict, List, Optional
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
+
+from interfaces.api.errors import raise_operation_error as _raise_operation_error
 
 app = FastAPI(
     title="Leon AI Platform",
@@ -64,7 +67,10 @@ except Exception as _ws_err:  # pragma: no cover
 
 
 def _default_host() -> str:
-    return os.getenv("LEON_API_HOST", os.getenv("ZENTHON_API_HOST", "127.0.0.1")).strip() or "127.0.0.1"
+    return (
+        os.getenv("LEON_API_HOST", os.getenv("ZENTHON_API_HOST", "127.0.0.1")).strip()
+        or "127.0.0.1"
+    )
 
 
 def _default_port() -> int:
@@ -145,6 +151,23 @@ class SpeechRequest(BaseModel):
 
 @app.get("/")
 def root() -> Dict[str, Any]:
+    endpoints = [
+        "/health",
+        "/status",
+        "/native-core/status",
+        "/native-core/events",
+        "/think",
+        "/reason",
+        "/cycle",
+        "/crew",
+        "/orchestrate",
+        "/self-improve/sync",
+        "/teach",
+        "/volumes",
+        "/media/understand",
+        "/media/generate",
+        "/audio",
+    ]
     return {
         "name": "Leon",
         "version": "0.8.0",
@@ -152,22 +175,8 @@ def root() -> Dict[str, Any]:
         "api_v1": "/api/v1",
         "websocket": "/ws",
         "ui": "ui/ (Vite React Phase 9)",
-        "legacy_endpoints": [
-            "/health",
-            "/status",
-            "/native-core/status",
-            "/think",
-            "/reason",
-            "/cycle",
-            "/crew",
-            "/orchestrate",
-            "/self-improve/sync",
-            "/teach",
-            "/volumes",
-            "/media/understand",
-            "/media/generate",
-            "/audio",
-        ],
+        "endpoints": endpoints,
+        "legacy_endpoints": endpoints,
         "docs": "/docs",
         "public_surface": "docs/PUBLIC_SURFACE.md",
     }
@@ -187,7 +196,7 @@ def status() -> Dict[str, Any]:
 
         return leon_status()
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        _raise_operation_error(e)
 
 
 @app.get("/native-core/status")
@@ -197,13 +206,48 @@ def native_core_status() -> Dict[str, Any]:
     return health_report()
 
 
+def _require_loopback(request: Request) -> None:
+    """Keep desktop bridge telemetry on the local machine by default."""
+    host = request.client.host if request.client else ""
+    if host == "testclient":
+        return
+    try:
+        if ipaddress.ip_address(host).is_loopback:
+            return
+    except ValueError:
+        pass
+    raise HTTPException(
+        status_code=403,
+        detail={
+            "code": "LOCAL_ONLY",
+            "message": "This desktop event feed accepts loopback clients only.",
+        },
+    )
+
+
+@app.get("/native-core/events")
+@app.get("/api/v1/native-core/events", tags=["v1"])
+def native_core_events(
+    request: Request,
+    limit: int = 50,
+    after_event_id: Optional[str] = None,
+) -> Dict[str, Any]:
+    """Serve bounded, redacted operational events to the local desktop bridge."""
+    _require_loopback(request)
+    from core.event_bus import event_bus
+
+    return event_bus.get_public_feed(limit=limit, after_event_id=after_event_id)
+
+
 @app.post("/think")
 def think(req: ThinkRequest) -> Dict[str, Any]:
     try:
         from brain.orchestrator import BrainOrchestrator
         from core.config import config
 
-        orch = BrainOrchestrator(brain_name=getattr(config, "ai_name", "Leon") or "Leon")
+        orch = BrainOrchestrator(
+            brain_name=getattr(config, "ai_name", "Leon") or "Leon"
+        )
         result = orch.run(
             req.query,
             goal=req.goal,
@@ -224,7 +268,7 @@ def think(req: ThinkRequest) -> Dict[str, Any]:
             "reasoning_mode": result.get("reasoning_mode"),
         }
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        _raise_operation_error(e)
 
 
 @app.post("/cycle")
@@ -242,7 +286,7 @@ def cycle_endpoint(req: CycleRequest) -> Dict[str, Any]:
             reflect=req.reflect,
         )
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        _raise_operation_error(e)
 
 
 @app.post("/crew")
@@ -250,10 +294,12 @@ def crew_endpoint(req: CrewRequest) -> Dict[str, Any]:
     try:
         from agents.crew import run_crew
 
-        tasks = [{"description": req.goal, "agent": a} for a in (req.agents or ["react"])]
+        tasks = [
+            {"description": req.goal, "agent": a} for a in (req.agents or ["react"])
+        ]
         return run_crew(req.goal, tasks, mode=req.mode)
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        _raise_operation_error(e)
 
 
 @app.post("/orchestrate")
@@ -261,9 +307,11 @@ def orchestrate_endpoint(req: OrchestrateRequest) -> Dict[str, Any]:
     try:
         from agents.unified_orchestrator import unified_orchestrator
 
-        return unified_orchestrator.run(req.task, agents=req.agents, context=req.context)
+        return unified_orchestrator.run(
+            req.task, agents=req.agents, context=req.context
+        )
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        _raise_operation_error(e)
 
 
 @app.post("/self-improve/sync")
@@ -273,7 +321,7 @@ def self_improve_sync_endpoint(req: SelfImproveRequest) -> Dict[str, Any]:
 
         return sync_self_learning(topic=req.topic, apply=req.apply)
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        _raise_operation_error(e)
 
 
 @app.post("/reason")
@@ -288,14 +336,14 @@ def reason(req: ReasonRequest) -> Dict[str, Any]:
             use_brain=req.use_brain,
         )
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        _raise_operation_error(e)
 
 
 @app.post("/teach")
 def teach(req: TeachRequest) -> Dict[str, Any]:
     try:
-        from curriculum import CurriculumEngine
         from core.bootstrap import save_state
+        from curriculum import CurriculumEngine
 
         eng = CurriculumEngine()
         if req.teach_volume or (req.volume_id and not req.lesson_id):
@@ -308,7 +356,7 @@ def teach(req: TeachRequest) -> Dict[str, Any]:
             pass
         return report
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        _raise_operation_error(e)
 
 
 @app.get("/volumes")
@@ -325,7 +373,7 @@ def volumes() -> Dict[str, Any]:
                 items.append({"volume": vid, "error": str(e)})
         return {"volumes": items}
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        _raise_operation_error(e)
 
 
 @app.post("/media/understand")
@@ -337,7 +385,7 @@ def media_understand(req: MediaUnderstandRequest) -> Dict[str, Any]:
             req.path, question=req.question, use_vlm=req.use_vlm, inject_facts=False
         )
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        _raise_operation_error(e)
 
 
 @app.post("/media/generate")
@@ -346,16 +394,20 @@ def media_generate(req: ImageGenerateRequest) -> Dict[str, Any]:
         from multimodal.generate import generate_image
 
         return generate_image(
-            req.prompt, width=req.width, height=req.height, style=req.style, seed=req.seed
+            req.prompt,
+            width=req.width,
+            height=req.height,
+            style=req.style,
+            seed=req.seed,
         )
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        _raise_operation_error(e)
 
 
 @app.post("/audio")
 def audio_endpoint(req: SpeechRequest) -> Dict[str, Any]:
     try:
-        from multimodal.audio import understand_speech, generate_speech, audio_available
+        from multimodal.audio import audio_available, generate_speech, understand_speech
 
         if req.mode == "status":
             return audio_available()
@@ -369,7 +421,7 @@ def audio_endpoint(req: SpeechRequest) -> Dict[str, Any]:
     except HTTPException:
         raise
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        _raise_operation_error(e)
 
 
 def run(host: Optional[str] = None, port: Optional[int] = None) -> None:

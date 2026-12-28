@@ -3,19 +3,26 @@ Unit Tests for Models Module
 Tests for machine learning and deep learning models.
 """
 
-import os
 import unittest
+
 import numpy as np
 import torch
 
-# Add the project root to the path
-import sys
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))))
-
+from models.dl.nn.simple_nn import MLP, SimpleNN
 from models.ml.supervised.linear_regression import LinearRegression
-from models.ml.supervised.random_forest import RandomForest
+from models.ml.supervised.random_forest import DecisionTree, RandomForest
 from models.ml.unsupervised.kmeans import KMeans
-from models.dl.nn.simple_nn import SimpleNN, MLP
+
+
+def test_tree_handles_string_labels_and_minimum_leaf_size():
+    X = np.arange(5).reshape(-1, 1)
+    y = np.array(["a", "a", "a", "a", "b"])
+    tree = DecisionTree(min_samples_leaf=2)
+    tree.fit(X, y)
+    assert tree.tree["right"]["samples"] == 2
+    tree = DecisionTree()
+    tree.fit(X, y)
+    np.testing.assert_array_equal(tree.predict(X), y)
 
 
 class TestLinearRegression(unittest.TestCase):
@@ -89,16 +96,25 @@ class TestRandomForest(unittest.TestCase):
     def test_fit_and_predict(self):
         """Test fitting and prediction."""
         # Create simple classification data
-        X = np.array([
-            [1, 1], [1, 2], [2, 1], [2, 2],
-            [3, 3], [3, 4], [4, 3], [4, 4],
-        ])
+        X = np.array(
+            [
+                [1, 1],
+                [1, 2],
+                [2, 1],
+                [2, 2],
+                [3, 3],
+                [3, 4],
+                [4, 3],
+                [4, 4],
+            ]
+        )
         y = np.array([0, 0, 0, 0, 1, 1, 1, 1])
 
         model = RandomForest(n_estimators=10, max_depth=2, random_state=42)
         model.fit(X, y)
 
         predictions = model.predict(X)
+        self.assertEqual(predictions.shape, y.shape)
         # Should predict correctly for most samples
         self.assertGreater(model.score(X, y), 0.5)
 
@@ -134,10 +150,18 @@ class TestKMeans(unittest.TestCase):
     def test_fit_and_predict(self):
         """Test fitting and prediction."""
         # Create simple clustering data
-        X = np.array([
-            [1, 1], [1, 2], [2, 1], [2, 2],
-            [10, 10], [10, 11], [11, 10], [11, 11],
-        ])
+        X = np.array(
+            [
+                [1, 1],
+                [1, 2],
+                [2, 1],
+                [2, 2],
+                [10, 10],
+                [10, 11],
+                [11, 10],
+                [11, 11],
+            ]
+        )
 
         model = KMeans(n_clusters=2, max_iter=100, random_state=42)
         model.fit(X)

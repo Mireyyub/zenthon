@@ -25,6 +25,8 @@ venv/
 ENV/
 env/
 .venv/
+node_modules/
+*.tsbuildinfo
 
 # IDE
 .idea/
@@ -46,12 +48,17 @@ site/
 # Data
 *.csv
 *.json
+!ui/package-lock.json
+data/leon/**/*.jsonl
 *.pkl
 *.npy
 *.npz
 *.h5
 *.hdf5
 *.sqlite
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
 *.db
 
 # Logs

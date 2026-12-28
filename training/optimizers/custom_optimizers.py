@@ -3,19 +3,17 @@ Custom Optimizers Module
 Implements custom optimization algorithms for training neural networks.
 """
 
+from typing import Callable, Optional
+
 import torch
 import torch.nn as nn
 import torch.optim as optim
-from typing import List, Optional, Dict, Any
-import numpy as np
-
-from core.logger import logger
 
 
 class AdamW(optim.Optimizer):
     """
     AdamW Optimizer with weight decay.
-    
+
     Implements Adam with decoupled weight decay (AdamW) as described in:
     "Decoupled Weight Decay Regularization" (Loshchilov & Hutter, 2019).
     """
@@ -51,7 +49,9 @@ class AdamW(optim.Optimizer):
         if not 0.0 <= weight_decay:
             raise ValueError(f"Invalid weight_decay value: {weight_decay}")
 
-        defaults = dict(lr=lr, betas=betas, eps=eps, weight_decay=weight_decay, amsgrad=amsgrad)
+        defaults = dict(
+            lr=lr, betas=betas, eps=eps, weight_decay=weight_decay, amsgrad=amsgrad
+        )
         super(AdamW, self).__init__(params, defaults)
 
         self.amsgrad = amsgrad
@@ -64,42 +64,47 @@ class AdamW(optim.Optimizer):
                 loss = closure()
 
         for group in self.param_groups:
-            for p in group['params']:
+            for p in group["params"]:
                 if p.grad is None:
                     continue
 
                 # Decoupled weight decay
-                if group['weight_decay'] != 0:
-                    p.data.mul_((1 - group['lr'] * group['weight_decay']))
+                if group["weight_decay"] != 0:
+                    p.data.mul_((1 - group["lr"] * group["weight_decay"]))
 
                 grad = p.grad.data
 
-                # Decay the first and second moment running average coefficient
-                if 'm' not in self.state[p]:
-                    self.state[p]['m'] = torch.zeros_like(p.data)
-                    self.state[p]['v'] = torch.zeros_like(p.data)
+                # Initialize and advance optimizer state before bias correction.
+                state = self.state[p]
+                if "m" not in state:
+                    state["step"] = 0
+                    state["m"] = torch.zeros_like(p.data)
+                    state["v"] = torch.zeros_like(p.data)
+                state["step"] += 1
 
-                m, v = self.state[p]['m'], self.state[p]['v']
-                beta1, beta2 = group['betas']
+                m, v = state["m"], state["v"]
+                beta1, beta2 = group["betas"]
 
                 m.mul_(beta1).add_(grad, alpha=1 - beta1)
                 v.mul_(beta2).addcmul_(grad, grad, value=1 - beta2)
 
                 if self.amsgrad:
                     # Maintains the maximum of all 2nd moment running avg till now
-                    v_max = self.state[p].get('max_v', torch.zeros_like(v))
+                    v_max = self.state[p].get("max_v", torch.zeros_like(v))
                     torch.maximum(v_max, v, out=v_max)
-                    self.state[p]['max_v'] = v_max
+                    self.state[p]["max_v"] = v_max
                     v = v_max
 
                 # Compute bias-corrected first moment estimate
-                m_hat = m / (1 - beta1 ** self.state[p]['step'])
+                m_hat = m / (1 - beta1 ** state["step"])
 
                 # Compute bias-corrected second raw moment estimate
-                v_hat = v / (1 - beta2 ** self.state[p]['step'])
+                v_hat = v / (1 - beta2 ** state["step"])
 
                 # Update parameters
-                p.data.addcdiv_(m_hat, torch.sqrt(v_hat).add_(group['eps']), value=-group['lr'])
+                p.data.addcdiv_(
+                    m_hat, torch.sqrt(v_hat).add_(group["eps"]), value=-group["lr"]
+                )
 
         return loss
 
@@ -107,7 +112,7 @@ class AdamW(optim.Optimizer):
 class SGDW(optim.Optimizer):
     """
     SGD with Weight Decay.
-    
+
     Implements SGD with decoupled weight decay.
     """
 
@@ -160,13 +165,13 @@ class SGDW(optim.Optimizer):
                 loss = closure()
 
         for group in self.param_groups:
-            weight_decay = group['weight_decay']
-            momentum = group['momentum']
-            dampening = group['dampening']
-            nesterov = group['nesterov']
-            lr = group['lr']
+            weight_decay = group["weight_decay"]
+            momentum = group["momentum"]
+            dampening = group["dampening"]
+            nesterov = group["nesterov"]
+            lr = group["lr"]
 
-            for p in group['params']:
+            for p in group["params"]:
                 if p.grad is None:
                     continue
 
@@ -177,10 +182,12 @@ class SGDW(optim.Optimizer):
                 d_p = p.grad.data
 
                 if momentum != 0:
-                    if 'momentum_buffer' not in self.state[p]:
-                        buf = self.state[p]['momentum_buffer'] = torch.zeros_like(p.data)
+                    if "momentum_buffer" not in self.state[p]:
+                        buf = self.state[p]["momentum_buffer"] = torch.zeros_like(
+                            p.data
+                        )
                     else:
-                        buf = self.state[p]['momentum_buffer']
+                        buf = self.state[p]["momentum_buffer"]
 
                     buf.mul_(momentum).add_(d_p, alpha=1 - dampening)
 
@@ -197,7 +204,7 @@ class SGDW(optim.Optimizer):
 class RAdam(optim.Optimizer):
     """
     Rectified Adam Optimizer.
-    
+
     Implements the RAdam optimizer as described in:
     "On the Variance of the Adaptive Learning Rate and Beyond" (Liu et al., 2019).
     """
@@ -250,52 +257,54 @@ class RAdam(optim.Optimizer):
                 loss = closure()
 
         for group in self.param_groups:
-            for p in group['params']:
+            for p in group["params"]:
                 if p.grad is None:
                     continue
 
                 # Decoupled weight decay
-                if group['weight_decay'] != 0:
-                    p.data.mul_((1 - group['lr'] * group['weight_decay']))
+                if group["weight_decay"] != 0:
+                    p.data.mul_((1 - group["lr"] * group["weight_decay"]))
 
                 grad = p.grad.data
                 if grad.is_sparse:
-                    raise RuntimeError('RAdam does not support sparse gradients')
+                    raise RuntimeError("RAdam does not support sparse gradients")
 
                 state = self.state[p]
 
                 # State initialization
                 if len(state) == 0:
-                    state['step'] = 0
-                    state['exp_avg'] = torch.zeros_like(p.data)
-                    state['exp_avg_sq'] = torch.zeros_like(p.data)
+                    state["step"] = 0
+                    state["exp_avg"] = torch.zeros_like(p.data)
+                    state["exp_avg_sq"] = torch.zeros_like(p.data)
 
-                exp_avg, exp_avg_sq = state['exp_avg'], state['exp_avg_sq']
-                beta1, beta2 = group['betas']
+                exp_avg, exp_avg_sq = state["exp_avg"], state["exp_avg_sq"]
+                beta1, beta2 = group["betas"]
 
                 exp_avg_sq.mul_(beta2).addcmul_(grad, grad, value=1 - beta2)
                 exp_avg.mul_(beta1).add_(grad, alpha=1 - beta1)
 
-                state['step'] += 1
+                state["step"] += 1
 
                 # Decay the first and second moment running average coefficient
-                buffered = torch.tensor_buffered(state['step'])
+                buffered = torch.tensor_buffered(state["step"])
 
                 # Calculate the bias-corrected first moment estimate
-                bias_correction1 = 1 - beta1 ** buffered
-                bias_correction2 = 1 - beta2 ** buffered
+                bias_correction1 = 1 - beta1**buffered
+                bias_correction2 = 1 - beta2**buffered
 
                 exp_avg_hat = exp_avg / bias_correction1
                 exp_avg_sq_hat = exp_avg_sq / bias_correction2
 
                 # Calculate the length of the updated vector
-                r = exp_avg_sq_hat.sqrt().add_(group['eps'])
+                r = exp_avg_sq_hat.sqrt().add_(group["eps"])
                 r_hat = r
 
                 # Length of the average
                 rho_inf = (2 / (1 - beta2)) - 1
-                if state['step'] > 0:
-                    rho_t = rho_inf - 2 * buffered * beta2 ** buffered / (1 - beta2 ** buffered)
+                if state["step"] > 0:
+                    rho_t = rho_inf - 2 * buffered * beta2**buffered / (
+                        1 - beta2**buffered
+                    )
                 else:
                     rho_t = rho_inf
 
@@ -309,11 +318,11 @@ class RAdam(optim.Optimizer):
                 r_t = r_hat / (1 - beta2 ** (buffered + 1))
 
                 # Update parameters
-                if group['degenerated_to_sgd'] and state['step'] < 2 ** 4:
+                if group["degenerated_to_sgd"] and state["step"] < 2**4:
                     # Degenerate to SGD
-                    p.data.add_(exp_avg_hat, alpha=-group['lr'])
+                    p.data.add_(exp_avg_hat, alpha=-group["lr"])
                 else:
-                    p.data.addcdiv_(exp_avg_hat, r_t, value=-group['lr'])
+                    p.data.addcdiv_(exp_avg_hat, r_t, value=-group["lr"])
 
         return loss
 
@@ -345,9 +354,13 @@ class OptimizerFactory:
         optimizer_name = optimizer_name.lower()
 
         if optimizer_name == "adam":
-            return optim.Adam(model.parameters(), lr=lr, weight_decay=weight_decay, **kwargs)
+            return optim.Adam(
+                model.parameters(), lr=lr, weight_decay=weight_decay, **kwargs
+            )
         elif optimizer_name == "sgd":
-            return optim.SGD(model.parameters(), lr=lr, weight_decay=weight_decay, **kwargs)
+            return optim.SGD(
+                model.parameters(), lr=lr, weight_decay=weight_decay, **kwargs
+            )
         elif optimizer_name == "adamw":
             return AdamW(model.parameters(), lr=lr, weight_decay=weight_decay, **kwargs)
         elif optimizer_name == "radam":

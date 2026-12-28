@@ -1,23 +1,23 @@
-; Leon / Zenthon Windows installer (Phase 11)
-; Input:  dist\Zenthon\*  (from scripts\build_windows.ps1)
-; Output: dist\Zenthon-Setup.exe
-; User-level install; startup shortcut is OPTIONAL (not forced).
-
+; Per-user Leon / Zenthon installer. Startup is an optional component.
+Unicode true
 !include "MUI2.nsh"
 
 !define APP_NAME "Leon"
 !define APP_FULL "Leon AI Platform"
 !define APP_EXE "Zenthon.exe"
+!define APP_VERSION "0.8.0"
 !define PROJECT_DIR "${__FILEDIR__}\.."
+!define UNINSTALL_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\Zenthon"
 
 Name "${APP_FULL}"
 OutFile "${PROJECT_DIR}\dist\Zenthon-Setup.exe"
 InstallDir "$LOCALAPPDATA\Programs\Leon"
+InstallDirRegKey HKCU "Software\Zenthon" "InstallDir"
 RequestExecutionLevel user
 
 !insertmacro MUI_PAGE_WELCOME
-!insertmacro MUI_PAGE_DIRECTORY
 !insertmacro MUI_PAGE_COMPONENTS
+!insertmacro MUI_PAGE_DIRECTORY
 !insertmacro MUI_PAGE_INSTFILES
 !insertmacro MUI_PAGE_FINISH
 !insertmacro MUI_UNPAGE_CONFIRM
@@ -26,30 +26,49 @@ RequestExecutionLevel user
 
 Section "Leon core (required)" SecCore
   SectionIn RO
+  SetShellVarContext current
   SetOutPath "$INSTDIR"
-  File /r "${PROJECT_DIR}\dist\Zenthon\*.*"
-  CreateDirectory "$SMPROGRAMS\Leon"
-  CreateShortCut "$SMPROGRAMS\Leon\Leon.lnk" "$INSTDIR\${APP_EXE}"
-  CreateShortCut "$DESKTOP\Leon.lnk" "$INSTDIR\${APP_EXE}"
+  File /r /x "*.log" "${PROJECT_DIR}\dist\Zenthon\*.*"
+  CreateDirectory "$SMPROGRAMS\${APP_NAME}"
+  CreateShortCut "$SMPROGRAMS\${APP_NAME}\${APP_NAME}.lnk" "$INSTDIR\${APP_EXE}"
+  CreateShortCut "$DESKTOP\${APP_NAME}.lnk" "$INSTDIR\${APP_EXE}"
   WriteUninstaller "$INSTDIR\Uninstall.exe"
-  ; Write simple version stamp
+  WriteRegStr HKCU "Software\Zenthon" "InstallDir" "$INSTDIR"
+  WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayName" "${APP_FULL}"
+  WriteRegStr HKCU "${UNINSTALL_KEY}" "UninstallString" '"$INSTDIR\Uninstall.exe"'
+  WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayVersion" "${APP_VERSION}"
+  WriteRegDWORD HKCU "${UNINSTALL_KEY}" "NoModify" 1
+  WriteRegDWORD HKCU "${UNINSTALL_KEY}" "NoRepair" 1
   FileOpen $0 "$INSTDIR\VERSION.txt" w
-  FileWrite $0 "Leon 0.8.0 Phase 11 packaging$\r$\n"
-  FileWrite $0 "Entry: leon_desktop.py / Zenthon.exe$\r$\n"
+  FileWrite $0 "Leon ${APP_VERSION}$\r$\n"
+  FileWrite $0 "Entry: zenthon_desktop.py / ${APP_EXE}$\r$\n"
   FileWrite $0 "API default: http://127.0.0.1:8000$\r$\n"
   FileClose $0
 SectionEnd
 
 Section /o "Start with Windows (optional)" SecStartup
-  CreateShortCut "$SMSTARTUP\Leon.lnk" "$INSTDIR\${APP_EXE}"
+  SetShellVarContext current
+  CreateShortCut "$SMSTARTUP\${APP_NAME}.lnk" "$INSTDIR\${APP_EXE}"
 SectionEnd
 
 Section "Uninstall"
-  Delete "$SMSTARTUP\Leon.lnk"
-  Delete "$DESKTOP\Leon.lnk"
-  Delete "$SMPROGRAMS\Leon\Leon.lnk"
-  RMDir "$SMPROGRAMS\Leon"
-  RMDir /r "$INSTDIR"
+  SetShellVarContext current
+  Delete "$SMSTARTUP\${APP_NAME}.lnk"
+  Delete "$DESKTOP\${APP_NAME}.lnk"
+  Delete "$SMPROGRAMS\${APP_NAME}\${APP_NAME}.lnk"
+  RMDir "$SMPROGRAMS\${APP_NAME}"
+  DeleteRegKey HKCU "${UNINSTALL_KEY}"
+  DeleteRegValue HKCU "Software\Zenthon" "InstallDir"
+  DeleteRegKey /ifempty HKCU "Software\Zenthon"
+  ; Preserve the user's data, preferences and unrelated installation directory files.
+  Delete "$INSTDIR\${APP_EXE}"
+  Delete "$INSTDIR\Leon.cmd"
+  Delete "$INSTDIR\Leon-API.cmd"
+  Delete "$INSTDIR\PACKAGING.md"
+  Delete "$INSTDIR\VERSION.txt"
+  Delete "$INSTDIR\Uninstall.exe"
+  RMDir /r "$INSTDIR\_internal"
+  RMDir "$INSTDIR"
 SectionEnd
 
 LangString DESC_SecCore ${LANG_ENGLISH} "Leon desktop shell + cognitive core (PyInstaller)."

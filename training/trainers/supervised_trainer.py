@@ -5,24 +5,25 @@ Provides training utilities for supervised learning models.
 
 import os
 import time
+from typing import Callable, Dict, List, Optional, Union
+
 import numpy as np
 import torch
 import torch.nn as nn
 import torch.optim as optim
-from torch.utils.data import DataLoader, TensorDataset
-from typing import Optional, Dict, Any, List, Callable, Union
-from sklearn.base import BaseEstimator
+from sklearn.base import BaseEstimator, is_classifier
 from sklearn.metrics import accuracy_score, mean_squared_error
+from torch.utils.data import DataLoader, TensorDataset
 
-from core.logger import logger
 from core.config import config
 from core.kernel import kernel
+from core.logger import logger
 
 
 class SupervisedTrainer:
     """
     Trainer for supervised learning models.
-    
+
     Supports both scikit-learn style models and PyTorch models.
     """
 
@@ -48,7 +49,28 @@ class SupervisedTrainer:
         self.optimizer = optimizer
         self.criterion = criterion
         self.device = device or kernel.set_device()
-        self.metrics = metrics or ["accuracy"]
+
+        # Infer the task from the model output before selecting defaults.  The
+        # former unconditional accuracy default attempted classification
+        # metrics on continuous regression targets.
+        self.is_pytorch = isinstance(model, nn.Module)
+        if self.is_pytorch:
+            self.is_classification = getattr(model, "output_size", 1) > 1
+        elif isinstance(model, BaseEstimator):
+            self.is_classification = is_classifier(model)
+        else:
+            # Local estimators such as RandomForest do not inherit BaseEstimator.
+            self.is_classification = getattr(
+                model, "_estimator_type", None
+            ) == "classifier" or callable(getattr(model, "predict_proba", None))
+        self.metrics = metrics or (["accuracy"] if self.is_classification else ["mse"])
+        if not self.is_classification and "accuracy" in self.metrics:
+            logger.warning(
+                "Accuracy is not defined for continuous regression targets; using mse."
+            )
+            self.metrics = [
+                metric for metric in self.metrics if metric != "accuracy"
+            ] or ["mse"]
         self.history = {
             "loss": [],
             "val_loss": [],
@@ -57,16 +79,15 @@ class SupervisedTrainer:
             self.history[f"{metric}"] = []
             self.history[f"val_{metric}"] = []
 
-        # Determine model type
-        self.is_pytorch = isinstance(model, nn.Module)
-
         if self.is_pytorch:
             self.model.to(self.device)
             if optimizer is None:
-                self.optimizer = optim.Adam(model.parameters(), lr=config.model.learning_rate)
+                self.optimizer = optim.Adam(
+                    model.parameters(), lr=config.model.learning_rate
+                )
             if criterion is None:
                 # Default to CrossEntropyLoss for classification, MSE for regression
-                if hasattr(model, "output_size") and model.output_size > 1:
+                if self.is_classification:
                     self.criterion = nn.CrossEntropyLoss()
                 else:
                     self.criterion = nn.MSELoss()
@@ -109,11 +130,11 @@ class SupervisedTrainer:
         # Convert numpy arrays to tensors if using PyTorch
         if self.is_pytorch:
             X_train = self._to_tensor(X_train)
-            y_train = self._to_tensor(y_train)
+            y_train = self._target_tensor(y_train)
 
             if X_val is not None and y_val is not None:
                 X_val = self._to_tensor(X_val)
-                y_val = self._to_tensor(y_val)
+                y_val = self._target_tensor(y_val)
             elif validation_split > 0:
                 # Split training data for validation
                 split_idx = int(len(X_train) * (1 - validation_split))
@@ -146,14 +167,21 @@ class SupervisedTrainer:
 
                 # Evaluate
                 if val_loader is not None:
-                    val_loss, val_metrics = self._evaluate(val_loader)
+                    val_report = self._evaluate(val_loader)
+                    val_loss = val_report.pop("loss")
+                    val_metrics = val_report
                     self.history["val_loss"].append(val_loss)
 
                     for metric_name, metric_value in val_metrics.items():
                         self.history[f"val_{metric_name}"].append(metric_value)
 
                 # Evaluate on training data
-                train_metrics = self._evaluate(train_loader, training=True)
+                train_report = self._evaluate(train_loader, training=True)
+                train_metrics = {
+                    name: value
+                    for name, value in train_report.items()
+                    if name != "loss"
+                }
                 for metric_name, metric_value in train_metrics.items():
                     self.history[metric_name].append(metric_value)
 
@@ -182,16 +210,11 @@ class SupervisedTrainer:
             # Scikit-learn style training
             self.model.fit(X_train, y_train)
 
-            # Evaluate
+            for name, score in self.evaluate(X_train, y_train).items():
+                self.history[name].append(score)
             if X_val is not None and y_val is not None:
-                for metric in self.metrics:
-                    if metric == "accuracy":
-                        score = accuracy_score(y_val, self.model.predict(X_val))
-                    elif metric == "mse":
-                        score = mean_squared_error(y_val, self.model.predict(X_val))
-                    else:
-                        score = 0.0
-                    self.history[metric].append(score)
+                for name, score in self.evaluate(X_val, y_val).items():
+                    self.history[f"val_{name}"].append(score)
 
         return self.history
 
@@ -247,7 +270,7 @@ class SupervisedTrainer:
                 num_batches += 1
 
                 # Store predictions and targets
-                if hasattr(self.model, "output_size") and self.model.output_size > 1:
+                if self.is_classification:
                     # Classification
                     preds = torch.argmax(outputs, dim=1)
                 else:
@@ -281,6 +304,11 @@ class SupervisedTrainer:
             return torch.from_numpy(data).float()
         return data
 
+    def _target_tensor(self, data: Union[np.ndarray, torch.Tensor]) -> torch.Tensor:
+        if self.is_classification and data.ndim == 1:
+            return torch.as_tensor(data, dtype=torch.long)
+        return self._to_tensor(data)
+
     def predict(self, X: Union[np.ndarray, torch.Tensor]) -> np.ndarray:
         """
         Make predictions using the trained model.
@@ -296,7 +324,7 @@ class SupervisedTrainer:
             X = self._to_tensor(X).to(self.device)
             with torch.no_grad():
                 outputs = self.model(X)
-                if hasattr(self.model, "output_size") and self.model.output_size > 1:
+                if self.is_classification:
                     # Classification: return class indices
                     preds = torch.argmax(outputs, dim=1)
                 else:
@@ -323,7 +351,7 @@ class SupervisedTrainer:
         """
         if self.is_pytorch:
             X = self._to_tensor(X)
-            y = self._to_tensor(y)
+            y = self._target_tensor(y)
             test_dataset = TensorDataset(X, y)
             test_loader = DataLoader(test_dataset, batch_size=32, shuffle=False)
             return self._evaluate(test_loader)
@@ -347,13 +375,14 @@ class SupervisedTrainer:
         if filepath is None:
             filepath = os.path.join(
                 config.path.saved_models_dir,
-                f"model_{time.strftime('%Y%m%d_%H%M%S')}.pt"
+                f"model_{time.strftime('%Y%m%d_%H%M%S')}.pt",
             )
 
         if self.is_pytorch:
             torch.save(self.model.state_dict(), filepath)
         else:
             import joblib
+
             joblib.dump(self.model, filepath)
 
         logger.info(f"Model saved to {filepath}")
@@ -370,6 +399,7 @@ class SupervisedTrainer:
             self.model.to(self.device)
         else:
             import joblib
+
             self.model = joblib.load(filepath)
 
         logger.info(f"Model loaded from {filepath}")
