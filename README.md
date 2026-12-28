@@ -103,6 +103,8 @@ python zenthon_desktop.py --smoke
 
 **Operations** bölməsi və `/native-core/events` son əməliyyatları göstərir. Sorğu və cavab mətnləri bu tarixçəyə daxil edilmir. Səhifələmə üçün son hadisənin identifikatorunu `after_event_id` ilə göndərin.
 
+Arxiv seçilmiş məlumat qovluğunda `leon/memory/archival.json` faylında saxlanır. Köhnə `.zenthon_archival.json` faylı dəyişdirilmir. Əvvəlki arxivi köçürmək üçün proqramı bağlayın və yeni fayl hələ mövcud deyilsə, köhnə faylın surətini həmin ünvana yazın.
+
 ML və görüntü emalı paketləri [ayrı quraşdırılır](docs/DEPENDENCY_PROFILES.md). Bunlar üçün `--with-ml`, `--with-vision` və ya `--with-all` seçin.
 
 ### React UI (dev)
